@@ -1,0 +1,18 @@
+{
+  "total_orders": 27979,
+  "on_time_rate": 0.7888,
+  "delayed_rate": 0.2112,
+  "avg_delivery_hours": 35.78,
+  "avg_hub_processing_hours": null,
+  "avg_csat": 4.17,
+  "active_vehicles": 33,
+  "maintenance_vehicles": 12,
+  "alert_vehicles": 12,
+  "driver_delay_mismatch_count": 0,
+  "driver_delay_mismatch_pct": null,
+  "hub_mismatch_count": 0,
+  "hub_mismatch_pct": null,
+  "vehicle_mismatch_count": 0,
+  "vehicle_mismatch_pct": null,
+  "vehicle_summary": []
+}

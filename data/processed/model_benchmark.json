@@ -1,0 +1,214 @@
+{
+  "classification_results": [
+    {
+      "model": "LogisticRegression",
+      "accuracy": 0.5095,
+      "precision": 0.6654,
+      "recall": 0.5095,
+      "f1": 0.5545,
+      "roc_auc": 0.5049,
+      "train_time_s": 1.0215,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.0057
+    },
+    {
+      "model": "DecisionTreeClassifier",
+      "accuracy": 0.6249,
+      "precision": 0.668,
+      "recall": 0.6249,
+      "f1": 0.6438,
+      "roc_auc": 0.5029,
+      "train_time_s": 0.1205,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.0457
+    },
+    {
+      "model": "RandomForestClassifier",
+      "accuracy": 0.6192,
+      "precision": 0.673,
+      "recall": 0.6192,
+      "f1": 0.6418,
+      "roc_auc": 0.5133,
+      "train_time_s": 0.284,
+      "inference_latency_ms": 0.06,
+      "model_size_mb": 13.7763
+    },
+    {
+      "model": "ExtraTreesClassifier",
+      "accuracy": 0.6246,
+      "precision": 0.6766,
+      "recall": 0.6246,
+      "f1": 0.6464,
+      "roc_auc": 0.516,
+      "train_time_s": 0.2836,
+      "inference_latency_ms": 0.06,
+      "model_size_mb": 19.8964
+    },
+    {
+      "model": "HistGradientBoostingClassifier",
+      "accuracy": 0.547,
+      "precision": 0.6657,
+      "recall": 0.547,
+      "f1": 0.5872,
+      "roc_auc": 0.4974,
+      "train_time_s": 1.736,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.084
+    },
+    {
+      "model": "XGBClassifier",
+      "accuracy": 0.7761,
+      "precision": 0.6542,
+      "recall": 0.7761,
+      "f1": 0.6943,
+      "roc_auc": 0.4969,
+      "train_time_s": 0.1279,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.3498
+    },
+    {
+      "model": "MLPClassifier",
+      "accuracy": 0.6862,
+      "precision": 0.6748,
+      "recall": 0.6862,
+      "f1": 0.6803,
+      "roc_auc": 0.5168,
+      "train_time_s": 1.7702,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.2871
+    }
+  ],
+  "regression_results": [
+    {
+      "model": "Ridge",
+      "mae": 19.03,
+      "rmse": 23.98,
+      "r2": -0.0009,
+      "train_time_s": 0.0497,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.0055
+    },
+    {
+      "model": "RandomForestRegressor",
+      "mae": 19.04,
+      "rmse": 24.0,
+      "r2": -0.0026,
+      "train_time_s": 0.9463,
+      "inference_latency_ms": 0.06,
+      "model_size_mb": 12.4427
+    },
+    {
+      "model": "HistGradientBoostingRegressor",
+      "mae": 19.06,
+      "rmse": 24.03,
+      "r2": -0.0052,
+      "train_time_s": 0.1296,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.0873
+    },
+    {
+      "model": "XGBRegressor",
+      "mae": 19.56,
+      "rmse": 24.76,
+      "r2": -0.0675,
+      "train_time_s": 0.1346,
+      "inference_latency_ms": 0.01,
+      "model_size_mb": 0.421
+    }
+  ],
+  "best_classifier": {
+    "model": "MLPClassifier",
+    "roc_auc": 0.5168,
+    "f1": 0.6803,
+    "accuracy": 0.6862,
+    "model_size_mb": 0.2871
+  },
+  "best_regressor": {
+    "model": "Ridge",
+    "rmse": 23.98,
+    "mae": 19.03,
+    "r2": -0.0009,
+    "model_size_mb": 0.0055
+  },
+  "confusion_matrix": [
+    [
+      3593,
+      821
+    ],
+    [
+      935,
+      247
+    ]
+  ],
+  "top_10_feature_importances": [],
+  "selection_reason": "Best classifier: MLPClassifier with ROC-AUC=0.5168 and F1=0.6803, model size 0.2871MB < 25MB",
+  "rejected_reasons": {
+    "LogisticRegression": [],
+    "DecisionTreeClassifier": [],
+    "RandomForestClassifier": [],
+    "ExtraTreesClassifier": [],
+    "HistGradientBoostingClassifier": [],
+    "XGBClassifier": [],
+    "MLPClassifier": [],
+    "Ridge": [],
+    "RandomForestRegressor": [],
+    "HistGradientBoostingRegressor": [],
+    "XGBRegressor": []
+  },
+  "allowed_classification_features": [
+    "hub_name",
+    "hub_capacity",
+    "vehicle_type",
+    "vehicle_model",
+    "vehicle_status",
+    "breakdown_maintenance_count",
+    "alert",
+    "driver_id",
+    "employment_type",
+    "experience_years",
+    "performance_rating",
+    "hub_processing_time_hours",
+    "order_month",
+    "order_dayofweek",
+    "is_weekend",
+    "vehicle_age_days",
+    "driver_tenure_days"
+  ],
+  "forbidden_classification_features": [
+    "order_id",
+    "actual_delivery_date",
+    "delay_reason",
+    "is_on_time",
+    "order_status",
+    "customer_satisfaction_score",
+    "delivery_time_hours"
+  ],
+  "allowed_regression_features": [
+    "hub_name",
+    "hub_capacity",
+    "vehicle_type",
+    "vehicle_model",
+    "vehicle_status",
+    "breakdown_maintenance_count",
+    "alert",
+    "driver_id",
+    "employment_type",
+    "experience_years",
+    "performance_rating",
+    "hub_processing_time_hours",
+    "order_month",
+    "order_dayofweek",
+    "is_weekend",
+    "vehicle_age_days",
+    "driver_tenure_days"
+  ],
+  "forbidden_regression_features": [
+    "order_id",
+    "actual_delivery_date",
+    "delay_reason",
+    "is_on_time",
+    "order_status",
+    "customer_satisfaction_score",
+    "is_delayed"
+  ]
+}
