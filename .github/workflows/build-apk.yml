@@ -9,7 +9,7 @@ on:
       - '.github/workflows/build-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -55,11 +55,19 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/SeamAnalytics.apk
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SeamAnalytics.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: SeamAnalytics-APK
-          path: frontend/android/app/build/outputs/apk/debug/SeamAnalytics.apk
+          path: SeamAnalytics.apk
           retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "Seam Analytics Mobile App (v1.0.0)"
+          files: SeamAnalytics.apk
+          make_latest: true
