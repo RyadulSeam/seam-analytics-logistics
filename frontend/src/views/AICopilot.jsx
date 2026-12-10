@@ -30,12 +30,12 @@ const STARTER_QUESTIONS = [
 ]
 
 function renderInlineMarkdown(text) {
-  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g
+  const tokenRegex = /(\*\*[^]*?\*\*|`[^`]+`|\*[^*\n]+?\*)/g
   const parts = String(text).split(tokenRegex)
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-[rgb(var(--foreground))]">
+        <strong key={idx} className="font-bold text-[rgb(var(--foreground))]">
           {part.slice(2, -2)}
         </strong>
       )
@@ -62,7 +62,8 @@ function renderInlineMarkdown(text) {
 }
 
 function FormattedMarkdown({ content }) {
-  const lines = String(content || '').split(/\r?\n/)
+  const normalized = String(content || '').replace(/\\n/g, '\n')
+  const lines = normalized.split(/\r?\n/)
   const blocks = []
   let listItems = []
   let listType = null
@@ -96,43 +97,34 @@ function FormattedMarkdown({ content }) {
       flushList()
       return
     }
-    if (line.startsWith('### ')) {
+    const headingMatch = line.match(/^(#{1,6})\s*(.+)$/)
+    if (headingMatch) {
       flushList()
+      const level = headingMatch[1].length
+      const headingText = headingMatch[2]
       blocks.push(
-        <h3 key={`h3-${idx}`} className="text-base font-bold tracking-tight text-accent-cyan pt-1">
-          {renderInlineMarkdown(line.slice(4))}
-        </h3>,
+        level <= 2 ? (
+          <h2 key={`h-${idx}`} className="text-lg font-bold tracking-tight text-accent-cyan pt-1">
+            {renderInlineMarkdown(headingText)}
+          </h2>
+        ) : (
+          <h3 key={`h-${idx}`} className="text-base font-bold tracking-tight text-accent-cyan pt-1">
+            {renderInlineMarkdown(headingText)}
+          </h3>
+        ),
       )
       return
     }
-    if (line.startsWith('## ')) {
-      flushList()
-      blocks.push(
-        <h2 key={`h2-${idx}`} className="text-lg font-bold tracking-tight text-accent-cyan pt-1">
-          {renderInlineMarkdown(line.slice(3))}
-        </h2>,
-      )
-      return
-    }
-    if (line.startsWith('# ')) {
-      flushList()
-      blocks.push(
-        <h2 key={`h1-${idx}`} className="text-lg font-bold tracking-tight text-accent-cyan pt-1">
-          {renderInlineMarkdown(line.slice(2))}
-        </h2>,
-      )
-      return
-    }
-    if (/^[-*]\s+/.test(line)) {
+    if (/^[-*•]\s+/.test(line)) {
       if (listType && listType !== 'ul') flushList()
       listType = 'ul'
-      listItems.push(line.replace(/^[-*]\s+/, ''))
+      listItems.push(line.replace(/^[-*•]\s+/, ''))
       return
     }
-    if (/^\d+\.\s+/.test(line)) {
+    if (/^\d+[.)]\s+/.test(line)) {
       if (listType && listType !== 'ol') flushList()
       listType = 'ol'
-      listItems.push(line.replace(/^\d+\.\s+/, ''))
+      listItems.push(line.replace(/^\d+[.)]\s+/, ''))
       return
     }
 

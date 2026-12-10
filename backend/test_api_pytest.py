@@ -176,3 +176,52 @@ def test_copilot_fallbacks_fence_stripping_and_llm_logging(monkeypatch, caplog):
     assert len(calls) == 2
     assert "response_format" not in calls[1]
     assert "HTTP 400" in caplog.text
+
+
+def test_gemini_rest_routing_headers_and_payload(monkeypatch):
+    import httpx
+
+    captured = {}
+    fenced_gemini = '```json\n{"answer": "### Gemini Summary\\n- **Orders:** 27,979", "chart_spec": {"has_chart": false}, "actionable_recommendations": [], "suggested_followups": []}\n```'
+
+    class FakeGeminiClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, headers=None, json=None):
+            captured["url"] = url
+            captured["headers"] = headers
+            captured["json"] = json
+            req = httpx.Request("POST", url)
+            return httpx.Response(
+                200,
+                json={"candidates": [{"content": {"parts": [{"text": fenced_gemini}]}}]},
+                request=req,
+            )
+
+    monkeypatch.setenv("LLM_API_KEY", "AIzaFakeTestKeyNotReal1234567890")
+    monkeypatch.setenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
+    monkeypatch.setenv("LLM_MODEL", "models/gemini-2.5-flash")
+    monkeypatch.setattr(httpx, "AsyncClient", FakeGeminiClient)
+
+    out = asyncio.run(
+        _call_llm([
+            {"role": "system", "content": "Respond in JSON."},
+            {"role": "user", "content": "Previous question"},
+            {"role": "assistant", "content": "Previous reply"},
+            {"role": "user", "content": "Current question"},
+        ])
+    )
+    assert out is not None and out.startswith("{")
+    assert captured["url"] == "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+    assert "AIza" not in captured["url"]
+    assert captured["headers"]["x-goog-api-key"] == "AIzaFakeTestKeyNotReal1234567890"
+    assert captured["json"]["systemInstruction"] == {"parts": [{"text": "Respond in JSON."}]}
+    assert [c["role"] for c in captured["json"]["contents"]] == ["user", "model", "user"]
+    assert captured["json"]["generationConfig"] == {"responseMimeType": "application/json", "temperature": 0.3}

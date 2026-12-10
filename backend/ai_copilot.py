@@ -45,8 +45,17 @@ def _get_llm_config() -> tuple[str, str, str]:
     """Read LLM config dynamically from environment."""
     base_url = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
     api_key = os.getenv("LLM_API_KEY", "").strip()
-    model = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile").strip()
+    is_gemini = "generativelanguage.googleapis.com" in base_url or api_key.startswith("AIza")
+    default_model = "gemini-2.5-flash" if is_gemini else "llama-3.3-70b-versatile"
+    model = os.getenv("LLM_MODEL", "").strip() or default_model
+    if is_gemini:
+        model = model.removeprefix("models/")
     return base_url, api_key, model
+
+
+def _is_gemini_provider(base_url: str, api_key: str) -> bool:
+    """Detect Google Gemini REST API from base URL or AIza key prefix."""
+    return "generativelanguage.googleapis.com" in base_url or api_key.startswith("AIza")
 
 
 def _build_grounded_context() -> Dict[str, Any]:
@@ -100,17 +109,76 @@ def _strip_markdown_fences(text: str) -> str:
 
 
 async def _call_llm(messages: List[Dict[str, str]], timeout: float = 15.0) -> Optional[str]:
-    """Call the OpenAI-compatible LLM API with Bearer auth; return content or None."""
+    """Call Gemini REST or OpenAI-compatible LLM API; return stripped content or None."""
     base_url, api_key, model = _get_llm_config()
     if not api_key:
         logger.warning("LLM_API_KEY is not configured; using deterministic fallback engine")
         return None
 
+    is_gemini = _is_gemini_provider(base_url, api_key)
+
+    if is_gemini:
+        model_id = (model or "gemini-2.5-flash").removeprefix("models/")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+        headers = {
+            "x-goog-api-key": api_key,
+            "Content-Type": "application/json",
+        }
+        system_parts = [
+            {"text": m["content"]}
+            for m in messages
+            if m.get("role") == "system" and isinstance(m.get("content"), str)
+        ]
+        contents = [
+            {
+                "role": "model" if m.get("role") == "assistant" else "user",
+                "parts": [{"text": m["content"]}],
+            }
+            for m in messages
+            if m.get("role") != "system" and isinstance(m.get("content"), str)
+        ]
+        payload: Dict[str, Any] = {
+            "contents": contents,
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "temperature": 0.3,
+            },
+        }
+        if system_parts:
+            payload["systemInstruction"] = {"parts": system_parts}
+
+        try:
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                resp = await client.post(url, headers=headers, json=payload)
+                resp.raise_for_status()
+                data = resp.json()
+            candidates = data.get("candidates") or []
+            if not candidates:
+                logger.warning("Gemini returned no candidates (%s); falling back to deterministic engine", str(data)[:300])
+                return None
+            parts = (candidates[0].get("content") or {}).get("parts") or []
+            raw_content = parts[0].get("text") if parts and isinstance(parts[0], dict) else None
+            return _strip_markdown_fences(raw_content) if isinstance(raw_content, str) else None
+        except httpx.HTTPStatusError as exc:
+            logger.warning(
+                "Gemini HTTP error %s (%s); falling back to deterministic engine",
+                exc.response.status_code,
+                exc.response.text[:300],
+            )
+            return None
+        except Exception as exc:
+            logger.warning(
+                "Gemini call failed (%s: %s); falling back to deterministic engine",
+                type(exc).__name__,
+                str(exc)[:300],
+            )
+            return None
+
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-    payload: Dict[str, Any] = {
+    payload = {
         "model": model,
         "messages": messages,
         "temperature": 0.1,
@@ -125,7 +193,7 @@ async def _call_llm(messages: List[Dict[str, str]], timeout: float = 15.0) -> Op
             if resp.status_code == 400 and "response_format" in payload:
                 logger.warning(
                     "LLM provider returned HTTP 400 with response_format=json_object (%s); retrying without response_format",
-                    resp.text[:200],
+                    resp.text[:300],
                 )
                 payload_no_rf = {k: v for k, v in payload.items() if k != "response_format"}
                 resp = await client.post(url, headers=headers, json=payload_no_rf)
@@ -138,14 +206,14 @@ async def _call_llm(messages: List[Dict[str, str]], timeout: float = 15.0) -> Op
             "LLM HTTP error %s from %s (%s); falling back to deterministic engine",
             exc.response.status_code,
             base_url,
-            exc.response.text[:200],
+            exc.response.text[:300],
         )
         return None
     except Exception as exc:
         logger.warning(
             "LLM call failed (%s: %s); falling back to deterministic engine",
             type(exc).__name__,
-            str(exc)[:200],
+            str(exc)[:300],
         )
         return None
 
