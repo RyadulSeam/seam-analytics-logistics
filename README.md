@@ -13,7 +13,7 @@
 [![FastAPI Engine](https://img.shields.io/badge/FastAPI-Render_API_Docs-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://seam-analytics-api.onrender.com/docs)
 [![Scikit-Learn](https://img.shields.io/badge/ML_Benchmarked-13_Models_(5--Fold_CV)-8B5CF6?style=for-the-badge&logo=scikitlearn&logoColor=white)](#-4-ml-benchmarking-lab--zero-leakage-rigor)
 [![React PWA](https://img.shields.io/badge/React_19-Obsidian_%2F_Ice_PWA-38BDF8?style=for-the-badge&logo=react&logoColor=06080F)](https://ryadulseam.github.io/seam-analytics-logistics/)
-[![Capacitor Android](https://img.shields.io/badge/Android-Download_APK_(v1.0.0)-10B981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/RyadulSeam/seam-analytics-logistics/releases/latest)
+[![Capacitor Android](https://img.shields.io/badge/Android-Download_APK_(v1.1.0)-10B981?style=for-the-badge&logo=android&logoColor=white)](https://github.com/RyadulSeam/seam-analytics-logistics/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
 <br/>
@@ -62,7 +62,7 @@
 | :--- | :--- | :--- |
 | 🖥️ **Executive Web Command Center & Mobile PWA** | React 19 • Vite 8 • Tailwind CSS • Framer Motion • Recharts | **[Launch Live App →](https://ryadulseam.github.io/seam-analytics-logistics/)** |
 | ⚙️ **FastAPI ML & AI Inference Engine** | FastAPI • Docker • Scikit-Learn • XGBoost • Render Cloud | **[Open Interactive Swagger `/docs` →](https://seam-analytics-api.onrender.com/docs)** |
-| 📱 **Native Android Mobile App (`.apk`)** | Capacitor (`com.seamanalytics.app`) • GitHub Releases (`v1.0.0`) | **[Download Latest APK →](https://github.com/RyadulSeam/seam-analytics-logistics/releases/latest/download/SeamAnalytics.apk)** ([Release Page](https://github.com/RyadulSeam/seam-analytics-logistics/releases/latest)) |
+| 📱 **Native Android Mobile App (`.apk`)** | Capacitor (`com.seamanalytics.app`) • GitHub Releases (`v1.1.0`) | **[Download Latest APK →](https://github.com/RyadulSeam/seam-analytics-logistics/releases/latest/download/SeamAnalytics.apk)** ([Release Page](https://github.com/RyadulSeam/seam-analytics-logistics/releases/latest)) |
 | 🔧 **Source Code & CI/CD Workflows** | GitHub Actions (`ci.yml`, `deploy-pages.yml`, `build-apk.yml`) | **[Explore GitHub Repository →](https://github.com/RyadulSeam/seam-analytics-logistics)** |
 
 > [!TIP]

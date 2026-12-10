@@ -22,11 +22,16 @@ const MOBILE_VIEWS = [
   { id: 'copilot', label: 'Seam AI', icon: MessageCircle },
 ]
 
-export function PremiumHeader({ connectionStatus, onReconnect }) {
+export function PremiumHeader({ connectionStatus, onReconnect, className = '' }) {
   const { theme, toggleTheme } = useTheme()
 
   return (
-    <header className="sticky top-0 z-50 h-16 border-b border-[rgb(var(--border)/0.5)] bg-[rgb(var(--card)/0.85)] backdrop-blur-xl flex items-center justify-between px-4 md:px-6 text-[rgb(var(--foreground))]">
+    <header
+      className={cn(
+        'sticky top-0 z-50 min-h-16 py-2.5 border-b border-[rgb(var(--border)/0.5)] bg-[rgb(var(--card)/0.85)] backdrop-blur-xl flex items-center justify-between px-4 md:px-6 text-[rgb(var(--foreground))]',
+        className,
+      )}
+    >
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
           <svg width="22" height="22" viewBox="0 0 128 128" fill="none" aria-hidden="true">

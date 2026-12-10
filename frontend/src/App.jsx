@@ -47,7 +47,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col antialiased" data-theme={theme}>
-      <PremiumHeader connectionStatus={connectionStatus} onReconnect={checkHealth} />
+      <PremiumHeader
+        connectionStatus={connectionStatus}
+        onReconnect={checkHealth}
+        className="pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-2.5"
+      />
       <div className="flex flex-1">
         <Sidebar
           activeView={activeView}
