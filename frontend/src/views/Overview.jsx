@@ -45,8 +45,12 @@ export default function Overview() {
       .then((res) => {
         if (active) setData(res.data)
       })
-      .catch(() => {
-        if (active) setError('Unable to reach Seam Analytics backend (/api/v1/analytics/summary).')
+      .catch((err) => {
+        if (active) {
+          setError(
+            `Unable to reach Seam Analytics backend (/api/v1/analytics/summary): ${err?.message || 'Unknown network error'}`,
+          )
+        }
       })
       .finally(() => {
         if (active) setLoading(false)

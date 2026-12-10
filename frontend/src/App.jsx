@@ -25,7 +25,7 @@ export default function App() {
   const checkHealth = useCallback(async () => {
     setConnectionStatus('checking')
     try {
-      const res = await api.get(ENDPOINTS.health, { timeout: 15000 })
+      const res = await api.get(ENDPOINTS.health)
       setConnectionStatus(res.status === 200 ? 'connected' : 'disconnected')
     } catch {
       setConnectionStatus('disconnected')

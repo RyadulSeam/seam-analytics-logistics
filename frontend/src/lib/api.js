@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE =
+export const API_BASE =
   import.meta.env.VITE_API_BASE_URL ||
   (import.meta.env.PROD
     ? 'https://seam-analytics-api.onrender.com'
@@ -13,6 +13,17 @@ export const api = axios.create({
     'Content-Type': 'application/json',
   },
 })
+
+api.interceptors.response.use(
+  (response) => response,
+  (err) => {
+    const base = err?.config?.baseURL || API_BASE
+    const status = err?.response?.status ? ` (HTTP ${err.response.status})` : ''
+    const detail = err?.message || 'Request failed'
+    err.message = `[${base}]${status} ${detail}`
+    return Promise.reject(err)
+  },
+)
 
 export const ENDPOINTS = {
   health: '/health',
