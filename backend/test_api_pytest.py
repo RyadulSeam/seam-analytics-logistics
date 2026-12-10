@@ -225,3 +225,47 @@ def test_gemini_rest_routing_headers_and_payload(monkeypatch):
     assert captured["json"]["systemInstruction"] == {"parts": [{"text": "Respond in JSON."}]}
     assert [c["role"] for c in captured["json"]["contents"]] == ["user", "model", "user"]
     assert captured["json"]["generationConfig"] == {"responseMimeType": "application/json", "temperature": 0.3}
+
+
+def test_gemini_retry_across_fallback_models_on_503_429(monkeypatch):
+    import httpx
+
+    attempted_urls = []
+    ok_payload = '{"answer": "ok", "chart_spec": {"has_chart": false}, "actionable_recommendations": [], "suggested_followups": []}'
+
+    class FakeFallbackGeminiClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, headers=None, json=None):
+            attempted_urls.append(url)
+            req = httpx.Request("POST", url)
+            if len(attempted_urls) == 1:
+                return httpx.Response(503, text="model overloaded", request=req)
+            if len(attempted_urls) == 2:
+                return httpx.Response(429, text="rate limited", request=req)
+            return httpx.Response(
+                200,
+                json={"candidates": [{"content": {"parts": [{"text": ok_payload}]}}]},
+                request=req,
+            )
+
+    monkeypatch.setenv("LLM_API_KEY", "AIzaFakeTestKeyNotReal1234567890")
+    monkeypatch.setenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta")
+    # Configured model is already in fallback list -> must be deduplicated
+    monkeypatch.setenv("LLM_MODEL", "models/gemini-flash-latest")
+    monkeypatch.setattr(httpx, "AsyncClient", FakeFallbackGeminiClient)
+
+    out = asyncio.run(_call_llm([{"role": "user", "content": "test"}]))
+    assert out == ok_payload
+    assert attempted_urls == [
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent",
+    ]
