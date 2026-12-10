@@ -118,8 +118,18 @@ async def _call_llm(messages: List[Dict[str, str]], timeout: float = 15.0) -> Op
     is_gemini = _is_gemini_provider(base_url, api_key)
 
     if is_gemini:
-        model_id = (model or "gemini-2.5-flash").removeprefix("models/")
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+        configured_model = (model or "gemini-2.5-flash").removeprefix("models/")
+        candidate_models = list(
+            dict.fromkeys(
+                [
+                    configured_model,
+                    "gemini-flash-latest",
+                    "gemini-flash-lite-latest",
+                    "gemini-3-flash-preview",
+                    "gemini-3.1-flash-lite-preview",
+                ]
+            )
+        )
         headers = {
             "x-goog-api-key": api_key,
             "Content-Type": "application/json",
@@ -149,9 +159,28 @@ async def _call_llm(messages: List[Dict[str, str]], timeout: float = 15.0) -> Op
 
         try:
             async with httpx.AsyncClient(timeout=timeout) as client:
-                resp = await client.post(url, headers=headers, json=payload)
-                resp.raise_for_status()
-                data = resp.json()
+                data = None
+                for candidate_model in candidate_models:
+                    url = f"https://generativelanguage.googleapis.com/v1beta/models/{candidate_model}:generateContent"
+                    resp = await client.post(url, headers=headers, json=payload)
+                    if resp.status_code in (429, 503):
+                        logger.warning(
+                            "Gemini model %s returned HTTP %s (%s); trying next fallback model",
+                            candidate_model,
+                            resp.status_code,
+                            resp.text[:300],
+                        )
+                        continue
+                    resp.raise_for_status()
+                    data = resp.json()
+                    break
+
+                if data is None:
+                    logger.warning(
+                        "All Gemini fallback models returned HTTP 429/503; falling back to deterministic engine"
+                    )
+                    return None
+
             candidates = data.get("candidates") or []
             if not candidates:
                 logger.warning("Gemini returned no candidates (%s); falling back to deterministic engine", str(data)[:300])
