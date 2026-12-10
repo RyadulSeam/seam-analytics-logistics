@@ -12,7 +12,13 @@ if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 
 from backend.main import app, _RATE_BUCKETS
-from backend.ai_copilot import validate_chart_spec, _parse_and_validate_llm_json, _fallback_by_keywords
+from backend.ai_copilot import (
+    validate_chart_spec,
+    _parse_and_validate_llm_json,
+    _fallback_by_keywords,
+    _strip_markdown_fences,
+    _call_llm,
+)
 from backend.alerts import send_telegram_alert, send_email_alert, _ALERT_DEDUP_CACHE
 
 
@@ -119,3 +125,54 @@ def test_alert_deduplication_and_mock_fallback(monkeypatch):
         assert eres["reason"] == "mock_not_configured"
 
     asyncio.run(run_checks())
+
+
+def test_copilot_fallbacks_fence_stripping_and_llm_logging(monkeypatch, caplog):
+    # Typo & project architecture queries hit intended fallback branches
+    fb_typo = _fallback_by_keywords("Which ML modals performed best?")
+    assert "ROC-AUC" in fb_typo["answer"]
+    assert fb_typo["chart_spec"]["title"] == "Classifier 5-Fold CV ROC-AUC"
+
+    fb_arch = _fallback_by_keywords("Explain the Seam Analytics architecture")
+    assert "Platform Architecture" in fb_arch["answer"]
+
+    # Markdown fence stripping
+    fenced = '```json\n{"answer": "ok", "chart_spec": {"has_chart": false}, "actionable_recommendations": [], "suggested_followups": []}\n```'
+    assert _strip_markdown_fences(fenced).startswith("{")
+    parsed = _parse_and_validate_llm_json(fenced)
+    assert parsed is not None and parsed["answer"] == "ok"
+
+    # Simulated HTTP 400 on response_format then 200 retry + fenced output
+    import httpx
+
+    calls = []
+
+    class FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, url, headers=None, json=None):
+            calls.append(json)
+            req = httpx.Request("POST", url)
+            if len(calls) == 1 and "response_format" in json:
+                return httpx.Response(400, text="response_format unsupported", request=req)
+            return httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": fenced}}]},
+                request=req,
+            )
+
+    monkeypatch.setenv("LLM_API_KEY", "test-key-not-real")
+    monkeypatch.setattr(httpx, "AsyncClient", FakeAsyncClient)
+    with caplog.at_level("WARNING"):
+        out = asyncio.run(_call_llm([{"role": "user", "content": "hi"}]))
+    assert out is not None and out.startswith("{")
+    assert len(calls) == 2
+    assert "response_format" not in calls[1]
+    assert "HTTP 400" in caplog.text

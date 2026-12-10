@@ -29,6 +29,125 @@ const STARTER_QUESTIONS = [
   'How accurate are the ML benchmark models?',
 ]
 
+function renderInlineMarkdown(text) {
+  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g
+  const parts = String(text).split(tokenRegex)
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-[rgb(var(--foreground))]">
+          {part.slice(2, -2)}
+        </strong>
+      )
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1.5 py-0.5 rounded bg-[rgb(var(--background)/0.75)] border border-[rgb(var(--border)/0.5)] font-mono text-xs text-accent-cyan"
+        >
+          {part.slice(1, -1)}
+        </code>
+      )
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <em key={idx} className="italic text-[rgb(var(--muted-foreground))]">
+          {part.slice(1, -1)}
+        </em>
+      )
+    }
+    return part
+  })
+}
+
+function FormattedMarkdown({ content }) {
+  const lines = String(content || '').split(/\r?\n/)
+  const blocks = []
+  let listItems = []
+  let listType = null
+
+  const flushList = () => {
+    if (!listItems.length) return
+    if (listType === 'ol') {
+      blocks.push(
+        <ol key={`list-${blocks.length}`} className="list-decimal pl-5 space-y-1 text-sm leading-relaxed">
+          {listItems.map((item, i) => (
+            <li key={i}>{renderInlineMarkdown(item)}</li>
+          ))}
+        </ol>,
+      )
+    } else {
+      blocks.push(
+        <ul key={`list-${blocks.length}`} className="list-disc pl-5 space-y-1 text-sm leading-relaxed">
+          {listItems.map((item, i) => (
+            <li key={i}>{renderInlineMarkdown(item)}</li>
+          ))}
+        </ul>,
+      )
+    }
+    listItems = []
+    listType = null
+  }
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trim()
+    if (!line) {
+      flushList()
+      return
+    }
+    if (line.startsWith('### ')) {
+      flushList()
+      blocks.push(
+        <h3 key={`h3-${idx}`} className="text-base font-bold tracking-tight text-accent-cyan pt-1">
+          {renderInlineMarkdown(line.slice(4))}
+        </h3>,
+      )
+      return
+    }
+    if (line.startsWith('## ')) {
+      flushList()
+      blocks.push(
+        <h2 key={`h2-${idx}`} className="text-lg font-bold tracking-tight text-accent-cyan pt-1">
+          {renderInlineMarkdown(line.slice(3))}
+        </h2>,
+      )
+      return
+    }
+    if (line.startsWith('# ')) {
+      flushList()
+      blocks.push(
+        <h2 key={`h1-${idx}`} className="text-lg font-bold tracking-tight text-accent-cyan pt-1">
+          {renderInlineMarkdown(line.slice(2))}
+        </h2>,
+      )
+      return
+    }
+    if (/^[-*]\s+/.test(line)) {
+      if (listType && listType !== 'ul') flushList()
+      listType = 'ul'
+      listItems.push(line.replace(/^[-*]\s+/, ''))
+      return
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      if (listType && listType !== 'ol') flushList()
+      listType = 'ol'
+      listItems.push(line.replace(/^\d+\.\s+/, ''))
+      return
+    }
+
+    flushList()
+    blocks.push(
+      <p key={`p-${idx}`} className="text-sm leading-relaxed">
+        {renderInlineMarkdown(line)}
+      </p>,
+    )
+  })
+
+  flushList()
+  return <div className="space-y-2">{blocks}</div>
+}
+
 function DynamicChart({ chartSpec }) {
   if (!chartSpec?.has_chart || !Array.isArray(chartSpec.data) || chartSpec.data.length === 0) {
     return null
@@ -212,7 +331,11 @@ export default function AICopilot() {
                   : 'w-full max-w-3xl bg-[rgb(var(--secondary)/0.65)] border border-[rgb(var(--border)/0.6)] rounded-2xl px-4 py-3 text-sm space-y-3'
               }
             >
-              <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+              {msg.role === 'user' ? (
+                <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+              ) : (
+                <FormattedMarkdown content={msg.content} />
+              )}
 
               {msg.chart_spec && <DynamicChart chartSpec={msg.chart_spec} />}
 

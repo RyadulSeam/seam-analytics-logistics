@@ -87,32 +87,66 @@ def _build_grounded_context() -> Dict[str, Any]:
     }
 
 
+def _strip_markdown_fences(text: str) -> str:
+    """Remove surrounding ```json ... ``` or ``` ... ``` markdown code fences."""
+    cleaned = text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, re.DOTALL)
+    if fence_match:
+        return fence_match.group(1).strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    return cleaned.strip()
+
+
 async def _call_llm(messages: List[Dict[str, str]], timeout: float = 15.0) -> Optional[str]:
     """Call the OpenAI-compatible LLM API with Bearer auth; return content or None."""
     base_url, api_key, model = _get_llm_config()
     if not api_key:
+        logger.warning("LLM_API_KEY is not configured; using deterministic fallback engine")
         return None
 
     headers = {
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     }
-    payload = {
+    payload: Dict[str, Any] = {
         "model": model,
         "messages": messages,
         "temperature": 0.1,
         "max_tokens": 1400,
+        "response_format": {"type": "json_object"},
     }
     url = f"{base_url}/chat/completions"
 
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
             resp = await client.post(url, headers=headers, json=payload)
+            if resp.status_code == 400 and "response_format" in payload:
+                logger.warning(
+                    "LLM provider returned HTTP 400 with response_format=json_object (%s); retrying without response_format",
+                    resp.text[:200],
+                )
+                payload_no_rf = {k: v for k, v in payload.items() if k != "response_format"}
+                resp = await client.post(url, headers=headers, json=payload_no_rf)
             resp.raise_for_status()
             data = resp.json()
-            return data["choices"][0]["message"]["content"]
+            raw_content = data["choices"][0]["message"]["content"]
+            return _strip_markdown_fences(raw_content) if isinstance(raw_content, str) else None
+    except httpx.HTTPStatusError as exc:
+        logger.warning(
+            "LLM HTTP error %s from %s (%s); falling back to deterministic engine",
+            exc.response.status_code,
+            base_url,
+            exc.response.text[:200],
+        )
+        return None
     except Exception as exc:
-        logger.warning("LLM call failed (%s); falling back to deterministic engine", type(exc).__name__)
+        logger.warning(
+            "LLM call failed (%s: %s); falling back to deterministic engine",
+            type(exc).__name__,
+            str(exc)[:200],
+        )
         return None
 
 
@@ -167,14 +201,12 @@ def validate_chart_spec(spec: Any) -> Dict[str, Any]:
 
 def _parse_and_validate_llm_json(raw_text: str) -> Optional[Dict[str, Any]]:
     """Strip markdown fences, parse JSON, and validate required response contract."""
-    cleaned = raw_text.strip()
-    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL)
-    if fence_match:
-        cleaned = fence_match.group(1)
+    cleaned = _strip_markdown_fences(raw_text)
 
     try:
         parsed = json.loads(cleaned)
-    except (json.JSONDecodeError, TypeError):
+    except (json.JSONDecodeError, TypeError) as exc:
+        logger.warning("LLM output was not valid JSON (%s); falling back to deterministic engine", exc)
         return None
 
     if not isinstance(parsed, dict):
@@ -227,7 +259,7 @@ def _fallback_by_keywords(query: str) -> Dict[str, Any]:
     reg_rmse = best_reg.get("cv_rmse_mean", best_reg.get("rmse", 0))
     reg_r2 = best_reg.get("cv_r2_mean", best_reg.get("r2", 0))
 
-    if any(kw in query_lower for kw in ["trend", "month", "seasonal", "over time", "2023", "2024"]):
+    if any(kw in query_lower for kw in ["trend", "trends", "month", "monthly", "seasonal", "seasonality", "over time", "timeline", "2023", "2024"]):
         recent = monthly_val[-12:] if monthly_val else []
         chart_spec = validate_chart_spec({
             "has_chart": True,
@@ -255,7 +287,7 @@ def _fallback_by_keywords(query: str) -> Dict[str, Any]:
             "Compare monthly volume spikes against hub dock-processing times.",
         ]
 
-    elif any(kw in query_lower for kw in ["hub", "hubs", "terminal", "austin", "dallas", "houston", "el paso", "fort worth", "san antonio"]):
+    elif any(kw in query_lower for kw in ["hub", "hubs", "terminal", "terminals", "warehouse", "location", "austin", "dallas", "houston", "el paso", "fort worth", "san antonio"]):
         chart_spec = validate_chart_spec({
             "has_chart": True,
             "chart_type": "bar",
@@ -286,7 +318,7 @@ def _fallback_by_keywords(query: str) -> Dict[str, Any]:
             "Benchmark El Paso Hub (19.43%) dispatch practices across higher-delay terminals.",
         ]
 
-    elif any(kw in query_lower for kw in ["reason", "cause", "why", "delay", "delays", "late"]):
+    elif any(kw in query_lower for kw in ["reason", "reasons", "cause", "causes", "why", "delay", "delays", "delayed", "late", "sla"]):
         chart_spec = validate_chart_spec({
             "has_chart": True,
             "chart_type": "bar",
@@ -312,7 +344,7 @@ def _fallback_by_keywords(query: str) -> Dict[str, Any]:
             "Integrate live traffic & weather telemetry before dispatch to reduce external route delays.",
         ]
 
-    elif any(kw in query_lower for kw in ["vehicle", "fleet", "truck", "van", "maintenance", "alert"]):
+    elif any(kw in query_lower for kw in ["vehicle", "vehicles", "fleet", "truck", "trucks", "van", "vans", "maintenance", "alert", "alerts", "breakdown", "breakdowns"]):
         chart_spec = validate_chart_spec({
             "has_chart": True,
             "chart_type": "bar",
@@ -333,7 +365,7 @@ def _fallback_by_keywords(query: str) -> Dict[str, Any]:
             "Review high-breakdown units (e.g., Freightliner M2 fleet averaging 17.0 historical breakdowns).",
         ]
 
-    elif any(kw in query_lower for kw in ["driver", "drivers", "performer", "staff"]):
+    elif any(kw in query_lower for kw in ["driver", "drivers", "performer", "performers", "staff", "courier", "operator"]):
         bottom = driver_summary.get("bottom_performers", [])
         top = driver_summary.get("top_performers", [])
         chart_data = [
@@ -360,7 +392,7 @@ def _fallback_by_keywords(query: str) -> Dict[str, Any]:
             "Verify driver IDs cleanly when scheduling (2 duplicate names exist in the master roster).",
         ]
 
-    elif any(kw in query_lower for kw in ["model", "benchmark", "ml", "classifier", "regressor", "auc", "r2", "eta"]):
+    elif any(kw in query_lower for kw in ["model", "models", "modal", "modals", "benchmark", "benchmarks", "ml", "machine learning", "classifier", "classifiers", "regressor", "regressors", "algorithm", "algorithms", "auc", "roc", "r2", "rmse", "eta", "accuracy", "f1", "predict", "prediction"]):
         cls_rows = [r for r in benchmark.get("classification_results", []) if not r.get("is_baseline")]
         chart_spec = validate_chart_spec({
             "has_chart": bool(cls_rows),
@@ -383,6 +415,30 @@ def _fallback_by_keywords(query: str) -> Dict[str, Any]:
         recs = [
             "Do not use static-feature ETA regression for tight SLA promises until live route/weather features are added.",
             "Use the model strictly as a baseline pre-dispatch risk screen alongside hub & vehicle alert rules.",
+        ]
+
+    elif any(kw in query_lower for kw in ["architecture", "project", "platform", "stack", "system", "seam", "tech", "fastapi", "react", "pwa", "android"]):
+        chart_spec = validate_chart_spec({
+            "has_chart": bool(hubs_val),
+            "chart_type": "bar",
+            "title": "Network Hub Delay Rates (%)",
+            "x_key": "hub",
+            "y_key": "delay_pct",
+            "data": [
+                {"hub": h["hub"].replace(" Hub", ""), "delay_pct": round(h["delay_rate"] * 100, 2)}
+                for h in hubs_val
+            ],
+        })
+        detail = (
+            f"**Seam Analytics Platform Architecture:**\n"
+            f"- **ML Pipeline:** Zero-leakage 17-feature preprocessing (`SimpleImputer` + `StandardScaler` + `OneHotEncoder`), benchmarking {len(benchmark.get('classification_results', []))} classifiers and {len(benchmark.get('regression_results', []))} regressors with 5-fold CV (`{cls_name}` + `{reg_name}`).\n"
+            f"- **Backend API:** FastAPI server with rate limiting, CORS isolation, `/predict` scoring, Seam AI Copilot, and async Telegram/SMTP Red Alerts (>75% delay probability).\n"
+            f"- **Frontend & Mobile:** Dual-theme React + Vite + Tailwind + Recharts web app, Workbox PWA, and Capacitor Android wrapper.\n"
+            f"- **Data Scope:** {total_orders:,} orders across {summary.get('total_hubs', 6)} hubs, {summary.get('total_vehicles', 45)} vehicles, and {summary.get('total_drivers', 55)} drivers."
+        )
+        recs = [
+            "Use the Risk & Red Alerts tab to test live 17-feature scoring and Telegram/SMTP alerts.",
+            "Add live weather, GPS, and traffic telemetry feeds before deploying automated SLA commitments.",
         ]
 
     else:
