@@ -153,21 +153,21 @@ In practice, enterprise analytics initiatives routinely fail leadership for two 
 ## 🧩 3. End-to-End System Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Clients["1. Executive Clients (React 19 + Vite 8)"]
+flowchart TD
+    subgraph S1["1. Executive Clients (React 19 + Vite 8)"]
         WEB["Web Command Center\n(Obsidian Dark / Ice Light)"]
-        PWA["Installable PWA\n(Workbox Service Worker)"]
+        PWA["Installable PWA\n(Workbox Offline Cache)"]
         APK["Capacitor Android\n(com.seamanalytics.app)"]
     end
 
-    subgraph Engine["2. Hardened FastAPI Backend (Docker / Render)"]
-        API["REST Gateway & Rate Limiter\n(/health, /metadata, /analytics/summary,\n/models/benchmark, /predict, /ai/chat, /alerts/test)"]
-        ML["Sklearn Pipelines\nRandomForestClassifier + HistGradientBoostingRegressor"]
-        AI["Seam AI Copilot\n(LLM + Validated Chart Spec + Fallback)"]
+    subgraph S2["2. Hardened FastAPI Backend (Docker / Render)"]
+        API["FastAPI REST Gateway & Rate Limiter\n(/health, /metadata, /summary, /benchmark, /predict, /ai/chat)"]
+        ML["Serialized Sklearn Pipelines\nRandomForestClassifier + HistGradientBoostingRegressor"]
+        AI["Seam AI Copilot\n(LLM + Chart Spec Validator + Fallback)"]
         ALERT["Async Red Alert Engine\n(TTL Deduplication + 3x Retry)"]
     end
 
-    subgraph External["3. Optional Cloud Integrations"]
+    subgraph S3["3. Optional Cloud Integrations"]
         LLM["Groq / OpenAI-Compatible API"]
         TG["Telegram Bot API"]
         SMTP["Gmail SMTP TLS"]
@@ -177,9 +177,9 @@ flowchart LR
     API --> ML
     API --> AI
     API -->|Risk > Threshold or Test| ALERT
-    AI -.->|If LLM_API_KEY configured| LLM
-    ALERT -.->|If Telegram configured| TG
-    ALERT -.->|If SMTP configured| SMTP
+    AI -.->|If LLM_API_KEY set| LLM
+    ALERT -.->|If Telegram set| TG
+    ALERT -.->|If SMTP set| SMTP
 ```
 
 ---
