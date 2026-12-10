@@ -1,18 +1,996 @@
 {
+  "data_scope": "Historical synthetic logistics benchmark (2023-01-01 to 2024-12-31)",
   "total_orders": 27979,
+  "delivered_orders": 27727,
+  "cancelled_orders": 252,
   "on_time_rate": 0.7888,
   "delayed_rate": 0.2112,
   "avg_delivery_hours": 35.78,
-  "avg_hub_processing_hours": null,
+  "median_delivery_hours": 33.06,
+  "avg_hub_processing_hours": 1.97,
   "avg_csat": 4.17,
+  "total_hubs": 6,
+  "total_vehicles": 45,
   "active_vehicles": 33,
   "maintenance_vehicles": 12,
   "alert_vehicles": 12,
-  "driver_delay_mismatch_count": 0,
-  "driver_delay_mismatch_pct": null,
-  "hub_mismatch_count": 0,
-  "hub_mismatch_pct": null,
-  "vehicle_mismatch_count": 0,
-  "vehicle_mismatch_pct": null,
-  "vehicle_summary": []
+  "total_drivers": 55,
+  "data_integrity": {
+    "driver_id_mismatch_count": 0,
+    "hub_mismatch_count": 0,
+    "vehicle_mismatch_count": 0,
+    "driver_name_vs_id_mismatch_count": 27979,
+    "duplicate_driver_names_in_drivers_table": [
+      "Charles Harris",
+      "Daniel Martin"
+    ],
+    "is_delayed_vs_is_on_time_contradictions": 0,
+    "numeric_delay_reasons": 0,
+    "orders_predating_vehicle_purchase": 782,
+    "orders_predating_driver_hire": 1193,
+    "hub_processing_gt_delivery_hours": 66,
+    "vehicle_models_with_multiple_order_vehicle_types": 6
+  },
+  "hub_breakdown": [
+    {
+      "hub_id": 3,
+      "hub": "Austin Hub",
+      "hub_capacity": 220,
+      "orders": 4065,
+      "delayed_orders": 899,
+      "delay_rate": 0.2212,
+      "avg_delivery_hours": 35.53,
+      "avg_hub_processing_hours": 1.98,
+      "avg_csat": 4.15
+    },
+    {
+      "hub_id": 5,
+      "hub": "Fort Worth Hub",
+      "hub_capacity": 180,
+      "orders": 3255,
+      "delayed_orders": 701,
+      "delay_rate": 0.2154,
+      "avg_delivery_hours": 36.5,
+      "avg_hub_processing_hours": 1.97,
+      "avg_csat": 4.17
+    },
+    {
+      "hub_id": 4,
+      "hub": "San Antonio Hub",
+      "hub_capacity": 200,
+      "orders": 3721,
+      "delayed_orders": 793,
+      "delay_rate": 0.2131,
+      "avg_delivery_hours": 35.79,
+      "avg_hub_processing_hours": 1.96,
+      "avg_csat": 4.16
+    },
+    {
+      "hub_id": 1,
+      "hub": "Dallas Main Hub",
+      "hub_capacity": 250,
+      "orders": 7345,
+      "delayed_orders": 1549,
+      "delay_rate": 0.2109,
+      "avg_delivery_hours": 35.78,
+      "avg_hub_processing_hours": 1.95,
+      "avg_csat": 4.17
+    },
+    {
+      "hub_id": 2,
+      "hub": "Houston Hub",
+      "hub_capacity": 380,
+      "orders": 6875,
+      "delayed_orders": 1438,
+      "delay_rate": 0.2092,
+      "avg_delivery_hours": 35.79,
+      "avg_hub_processing_hours": 1.99,
+      "avg_csat": 4.17
+    },
+    {
+      "hub_id": 6,
+      "hub": "El Paso Hub",
+      "hub_capacity": 150,
+      "orders": 2718,
+      "delayed_orders": 528,
+      "delay_rate": 0.1943,
+      "avg_delivery_hours": 35.24,
+      "avg_hub_processing_hours": 1.99,
+      "avg_csat": 4.19
+    }
+  ],
+  "delay_reason_breakdown": [
+    {
+      "reason": "Road Construction",
+      "count": 623,
+      "share_pct": 10.55
+    },
+    {
+      "reason": "Vehicle Breakdown",
+      "count": 623,
+      "share_pct": 10.55
+    },
+    {
+      "reason": "Package Sorting Error",
+      "count": 603,
+      "share_pct": 10.21
+    },
+    {
+      "reason": "Driver Unavailable",
+      "count": 595,
+      "share_pct": 10.07
+    },
+    {
+      "reason": "Hub Processing Delay",
+      "count": 589,
+      "share_pct": 9.97
+    },
+    {
+      "reason": "Multiple Delivery Stops",
+      "count": 586,
+      "share_pct": 9.92
+    },
+    {
+      "reason": "Severe Weather",
+      "count": 585,
+      "share_pct": 9.9
+    },
+    {
+      "reason": "Customer Not Home",
+      "count": 583,
+      "share_pct": 9.87
+    },
+    {
+      "reason": "Traffic Congestion",
+      "count": 576,
+      "share_pct": 9.75
+    },
+    {
+      "reason": "Incorrect Address",
+      "count": 545,
+      "share_pct": 9.22
+    }
+  ],
+  "monthly_trend": [
+    {
+      "month": "2023-01",
+      "orders": 1124,
+      "delay_rate": 0.218,
+      "avg_delivery_hours": 35.96
+    },
+    {
+      "month": "2023-02",
+      "orders": 1036,
+      "delay_rate": 0.1969,
+      "avg_delivery_hours": 35.52
+    },
+    {
+      "month": "2023-03",
+      "orders": 1221,
+      "delay_rate": 0.2252,
+      "avg_delivery_hours": 36.65
+    },
+    {
+      "month": "2023-04",
+      "orders": 1191,
+      "delay_rate": 0.2099,
+      "avg_delivery_hours": 35.67
+    },
+    {
+      "month": "2023-05",
+      "orders": 1233,
+      "delay_rate": 0.2101,
+      "avg_delivery_hours": 35.64
+    },
+    {
+      "month": "2023-06",
+      "orders": 1177,
+      "delay_rate": 0.1886,
+      "avg_delivery_hours": 35.35
+    },
+    {
+      "month": "2023-07",
+      "orders": 1151,
+      "delay_rate": 0.2111,
+      "avg_delivery_hours": 36.74
+    },
+    {
+      "month": "2023-08",
+      "orders": 1178,
+      "delay_rate": 0.2097,
+      "avg_delivery_hours": 35.78
+    },
+    {
+      "month": "2023-09",
+      "orders": 1067,
+      "delay_rate": 0.1996,
+      "avg_delivery_hours": 34.75
+    },
+    {
+      "month": "2023-10",
+      "orders": 1233,
+      "delay_rate": 0.1995,
+      "avg_delivery_hours": 34.71
+    },
+    {
+      "month": "2023-11",
+      "orders": 1195,
+      "delay_rate": 0.2176,
+      "avg_delivery_hours": 35.49
+    },
+    {
+      "month": "2023-12",
+      "orders": 1170,
+      "delay_rate": 0.2145,
+      "avg_delivery_hours": 34.72
+    },
+    {
+      "month": "2024-01",
+      "orders": 1174,
+      "delay_rate": 0.2181,
+      "avg_delivery_hours": 36.28
+    },
+    {
+      "month": "2024-02",
+      "orders": 1130,
+      "delay_rate": 0.1858,
+      "avg_delivery_hours": 35.94
+    },
+    {
+      "month": "2024-03",
+      "orders": 1169,
+      "delay_rate": 0.1993,
+      "avg_delivery_hours": 36.38
+    },
+    {
+      "month": "2024-04",
+      "orders": 1156,
+      "delay_rate": 0.1998,
+      "avg_delivery_hours": 35.78
+    },
+    {
+      "month": "2024-05",
+      "orders": 1225,
+      "delay_rate": 0.2302,
+      "avg_delivery_hours": 36.36
+    },
+    {
+      "month": "2024-06",
+      "orders": 1213,
+      "delay_rate": 0.2325,
+      "avg_delivery_hours": 36.31
+    },
+    {
+      "month": "2024-07",
+      "orders": 1170,
+      "delay_rate": 0.2205,
+      "avg_delivery_hours": 37.34
+    },
+    {
+      "month": "2024-08",
+      "orders": 1107,
+      "delay_rate": 0.2123,
+      "avg_delivery_hours": 35.9
+    },
+    {
+      "month": "2024-09",
+      "orders": 1127,
+      "delay_rate": 0.2138,
+      "avg_delivery_hours": 35.7
+    },
+    {
+      "month": "2024-10",
+      "orders": 1207,
+      "delay_rate": 0.2071,
+      "avg_delivery_hours": 34.84
+    },
+    {
+      "month": "2024-11",
+      "orders": 1101,
+      "delay_rate": 0.2343,
+      "avg_delivery_hours": 36.16
+    },
+    {
+      "month": "2024-12",
+      "orders": 1224,
+      "delay_rate": 0.21,
+      "avg_delivery_hours": 34.76
+    }
+  ],
+  "vehicle_summary": [
+    {
+      "model": "Freightliner M2",
+      "total": 9,
+      "active": 6,
+      "maintenance": 3,
+      "alert_vehicles": 3,
+      "avg_breakdowns": 17.0,
+      "orders": 5396,
+      "delay_rate": 0.2079
+    },
+    {
+      "model": "Mercedes Sprinter",
+      "total": 9,
+      "active": 9,
+      "maintenance": 0,
+      "alert_vehicles": 0,
+      "avg_breakdowns": 10.2,
+      "orders": 5082,
+      "delay_rate": 0.206
+    },
+    {
+      "model": "Ford Transit",
+      "total": 6,
+      "active": 4,
+      "maintenance": 2,
+      "alert_vehicles": 2,
+      "avg_breakdowns": 11.3,
+      "orders": 3610,
+      "delay_rate": 0.2075
+    },
+    {
+      "model": "International DuraStar",
+      "total": 5,
+      "active": 4,
+      "maintenance": 1,
+      "alert_vehicles": 1,
+      "avg_breakdowns": 8.2,
+      "orders": 3363,
+      "delay_rate": 0.2144
+    },
+    {
+      "model": "Chevrolet Express",
+      "total": 4,
+      "active": 3,
+      "maintenance": 1,
+      "alert_vehicles": 1,
+      "avg_breakdowns": 5.5,
+      "orders": 2075,
+      "delay_rate": 0.2212
+    },
+    {
+      "model": "Chevrolet Silverado",
+      "total": 3,
+      "active": 2,
+      "maintenance": 1,
+      "alert_vehicles": 1,
+      "avg_breakdowns": 9.0,
+      "orders": 2885,
+      "delay_rate": 0.2083
+    },
+    {
+      "model": "Ford F-150",
+      "total": 3,
+      "active": 1,
+      "maintenance": 2,
+      "alert_vehicles": 2,
+      "avg_breakdowns": 15.3,
+      "orders": 1330,
+      "delay_rate": 0.2233
+    },
+    {
+      "model": "Isuzu NPR",
+      "total": 3,
+      "active": 3,
+      "maintenance": 0,
+      "alert_vehicles": 0,
+      "avg_breakdowns": 14.7,
+      "orders": 1503,
+      "delay_rate": 0.2096
+    },
+    {
+      "model": "Ram ProMaster",
+      "total": 3,
+      "active": 1,
+      "maintenance": 2,
+      "alert_vehicles": 2,
+      "avg_breakdowns": 14.7,
+      "orders": 2735,
+      "delay_rate": 0.2183
+    }
+  ],
+  "fleet_vehicles": [
+    {
+      "vehicle_id": 1,
+      "vehicle_code": "FT-001",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 5,
+      "alert": 0,
+      "purchase_date": "2022-07-22",
+      "orders": 787,
+      "delay_rate": 0.197
+    },
+    {
+      "vehicle_id": 2,
+      "vehicle_code": "FT-002",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Maintenance",
+      "breakdown": 25,
+      "alert": 1,
+      "purchase_date": "2019-10-05",
+      "orders": 681,
+      "delay_rate": 0.2349
+    },
+    {
+      "vehicle_id": 3,
+      "vehicle_code": "FT-003",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 11,
+      "alert": 0,
+      "purchase_date": "2022-10-13",
+      "orders": 768,
+      "delay_rate": 0.2122
+    },
+    {
+      "vehicle_id": 4,
+      "vehicle_code": "FT-004",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Active",
+      "breakdown": 7,
+      "alert": 0,
+      "purchase_date": "2020-11-12",
+      "orders": 317,
+      "delay_rate": 0.1924
+    },
+    {
+      "vehicle_id": 5,
+      "vehicle_code": "FT-005",
+      "vehicle_model": "Chevrolet Silverado",
+      "vehicle_status": "Maintenance",
+      "breakdown": 11,
+      "alert": 1,
+      "purchase_date": "2021-10-07",
+      "orders": 1274,
+      "delay_rate": 0.2119
+    },
+    {
+      "vehicle_id": 6,
+      "vehicle_code": "FT-006",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown": 15,
+      "alert": 0,
+      "purchase_date": "2020-12-11",
+      "orders": 304,
+      "delay_rate": 0.1941
+    },
+    {
+      "vehicle_id": 7,
+      "vehicle_code": "FT-007",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown": 13,
+      "alert": 0,
+      "purchase_date": "2020-01-25",
+      "orders": 714,
+      "delay_rate": 0.2227
+    },
+    {
+      "vehicle_id": 8,
+      "vehicle_code": "FT-008",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown": 5,
+      "alert": 0,
+      "purchase_date": "2020-01-25",
+      "orders": 811,
+      "delay_rate": 0.2096
+    },
+    {
+      "vehicle_id": 9,
+      "vehicle_code": "FT-009",
+      "vehicle_model": "Isuzu NPR",
+      "vehicle_status": "Active",
+      "breakdown": 17,
+      "alert": 0,
+      "purchase_date": "2019-03-18",
+      "orders": 655,
+      "delay_rate": 0.2275
+    },
+    {
+      "vehicle_id": 10,
+      "vehicle_code": "FT-010",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown": 28,
+      "alert": 0,
+      "purchase_date": "2019-12-20",
+      "orders": 839,
+      "delay_rate": 0.2133
+    },
+    {
+      "vehicle_id": 11,
+      "vehicle_code": "FT-011",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 15,
+      "alert": 0,
+      "purchase_date": "2021-05-12",
+      "orders": 309,
+      "delay_rate": 0.2071
+    },
+    {
+      "vehicle_id": 12,
+      "vehicle_code": "FT-012",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown": 5,
+      "alert": 0,
+      "purchase_date": "2023-09-28",
+      "orders": 771,
+      "delay_rate": 0.1997
+    },
+    {
+      "vehicle_id": 13,
+      "vehicle_code": "FT-013",
+      "vehicle_model": "Isuzu NPR",
+      "vehicle_status": "Active",
+      "breakdown": 13,
+      "alert": 0,
+      "purchase_date": "2021-06-19",
+      "orders": 848,
+      "delay_rate": 0.1958
+    },
+    {
+      "vehicle_id": 14,
+      "vehicle_code": "FT-014",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 10,
+      "alert": 0,
+      "purchase_date": "2019-11-10",
+      "orders": 0,
+      "delay_rate": 0.0
+    },
+    {
+      "vehicle_id": 15,
+      "vehicle_code": "FT-015",
+      "vehicle_model": "Chevrolet Silverado",
+      "vehicle_status": "Active",
+      "breakdown": 15,
+      "alert": 0,
+      "purchase_date": "2023-02-26",
+      "orders": 825,
+      "delay_rate": 0.2109
+    },
+    {
+      "vehicle_id": 16,
+      "vehicle_code": "FT-016",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 10,
+      "alert": 0,
+      "purchase_date": "2021-01-11",
+      "orders": 736,
+      "delay_rate": 0.2174
+    },
+    {
+      "vehicle_id": 17,
+      "vehicle_code": "FT-017",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Active",
+      "breakdown": 3,
+      "alert": 0,
+      "purchase_date": "2023-03-10",
+      "orders": 812,
+      "delay_rate": 0.2241
+    },
+    {
+      "vehicle_id": 18,
+      "vehicle_code": "FT-018",
+      "vehicle_model": "Ram ProMaster",
+      "vehicle_status": "Active",
+      "breakdown": 7,
+      "alert": 0,
+      "purchase_date": "2023-02-11",
+      "orders": 797,
+      "delay_rate": 0.2171
+    },
+    {
+      "vehicle_id": 19,
+      "vehicle_code": "FT-019",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown": 14,
+      "alert": 0,
+      "purchase_date": "2020-12-22",
+      "orders": 757,
+      "delay_rate": 0.2008
+    },
+    {
+      "vehicle_id": 20,
+      "vehicle_code": "FT-020",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Maintenance",
+      "breakdown": 24,
+      "alert": 1,
+      "purchase_date": "2018-03-24",
+      "orders": 670,
+      "delay_rate": 0.191
+    },
+    {
+      "vehicle_id": 21,
+      "vehicle_code": "FT-021",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown": 7,
+      "alert": 0,
+      "purchase_date": "2020-11-12",
+      "orders": 795,
+      "delay_rate": 0.2176
+    },
+    {
+      "vehicle_id": 22,
+      "vehicle_code": "FT-022",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Maintenance",
+      "breakdown": 3,
+      "alert": 1,
+      "purchase_date": "2022-01-05",
+      "orders": 792,
+      "delay_rate": 0.2134
+    },
+    {
+      "vehicle_id": 23,
+      "vehicle_code": "FT-023",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Active",
+      "breakdown": 5,
+      "alert": 0,
+      "purchase_date": "2021-12-18",
+      "orders": 650,
+      "delay_rate": 0.2446
+    },
+    {
+      "vehicle_id": 24,
+      "vehicle_code": "FT-024",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Maintenance",
+      "breakdown": 17,
+      "alert": 1,
+      "purchase_date": "2018-06-24",
+      "orders": 0,
+      "delay_rate": 0.0
+    },
+    {
+      "vehicle_id": 25,
+      "vehicle_code": "FT-025",
+      "vehicle_model": "Ram ProMaster",
+      "vehicle_status": "Maintenance",
+      "breakdown": 23,
+      "alert": 1,
+      "purchase_date": "2019-03-10",
+      "orders": 696,
+      "delay_rate": 0.2227
+    },
+    {
+      "vehicle_id": 26,
+      "vehicle_code": "FT-026",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 12,
+      "alert": 0,
+      "purchase_date": "2022-10-19",
+      "orders": 816,
+      "delay_rate": 0.2194
+    },
+    {
+      "vehicle_id": 27,
+      "vehicle_code": "FT-027",
+      "vehicle_model": "Ram ProMaster",
+      "vehicle_status": "Maintenance",
+      "breakdown": 14,
+      "alert": 1,
+      "purchase_date": "2020-11-01",
+      "orders": 1242,
+      "delay_rate": 0.2166
+    },
+    {
+      "vehicle_id": 28,
+      "vehicle_code": "FT-028",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown": 5,
+      "alert": 0,
+      "purchase_date": "2020-04-16",
+      "orders": 734,
+      "delay_rate": 0.2057
+    },
+    {
+      "vehicle_id": 29,
+      "vehicle_code": "FT-029",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Maintenance",
+      "breakdown": 7,
+      "alert": 1,
+      "purchase_date": "2021-04-26",
+      "orders": 296,
+      "delay_rate": 0.1926
+    },
+    {
+      "vehicle_id": 30,
+      "vehicle_code": "FT-030",
+      "vehicle_model": "Ford F-150",
+      "vehicle_status": "Maintenance",
+      "breakdown": 22,
+      "alert": 1,
+      "purchase_date": "2018-04-11",
+      "orders": 658,
+      "delay_rate": 0.2401
+    },
+    {
+      "vehicle_id": 31,
+      "vehicle_code": "FT-031",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 17,
+      "alert": 0,
+      "purchase_date": "2021-04-06",
+      "orders": 703,
+      "delay_rate": 0.2119
+    },
+    {
+      "vehicle_id": 32,
+      "vehicle_code": "FT-032",
+      "vehicle_model": "Chevrolet Silverado",
+      "vehicle_status": "Active",
+      "breakdown": 1,
+      "alert": 0,
+      "purchase_date": "2022-04-14",
+      "orders": 786,
+      "delay_rate": 0.1997
+    },
+    {
+      "vehicle_id": 33,
+      "vehicle_code": "FT-033",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown": 16,
+      "alert": 0,
+      "purchase_date": "2020-10-25",
+      "orders": 613,
+      "delay_rate": 0.1925
+    },
+    {
+      "vehicle_id": 34,
+      "vehicle_code": "FT-034",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown": 10,
+      "alert": 0,
+      "purchase_date": "2019-08-08",
+      "orders": 663,
+      "delay_rate": 0.2398
+    },
+    {
+      "vehicle_id": 35,
+      "vehicle_code": "FT-035",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Maintenance",
+      "breakdown": 9,
+      "alert": 1,
+      "purchase_date": "2022-02-28",
+      "orders": 309,
+      "delay_rate": 0.2201
+    },
+    {
+      "vehicle_id": 36,
+      "vehicle_code": "FT-036",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown": 19,
+      "alert": 0,
+      "purchase_date": "2019-08-15",
+      "orders": 1205,
+      "delay_rate": 0.2108
+    },
+    {
+      "vehicle_id": 37,
+      "vehicle_code": "FT-037",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown": 9,
+      "alert": 0,
+      "purchase_date": "2023-07-13",
+      "orders": 296,
+      "delay_rate": 0.1723
+    },
+    {
+      "vehicle_id": 38,
+      "vehicle_code": "FT-038",
+      "vehicle_model": "Ford F-150",
+      "vehicle_status": "Active",
+      "breakdown": 11,
+      "alert": 0,
+      "purchase_date": "2023-01-06",
+      "orders": 0,
+      "delay_rate": 0.0
+    },
+    {
+      "vehicle_id": 39,
+      "vehicle_code": "FT-039",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 7,
+      "alert": 0,
+      "purchase_date": "2019-10-19",
+      "orders": 648,
+      "delay_rate": 0.179
+    },
+    {
+      "vehicle_id": 40,
+      "vehicle_code": "FT-040",
+      "vehicle_model": "Ford F-150",
+      "vehicle_status": "Maintenance",
+      "breakdown": 13,
+      "alert": 1,
+      "purchase_date": "2020-02-22",
+      "orders": 672,
+      "delay_rate": 0.2068
+    },
+    {
+      "vehicle_id": 41,
+      "vehicle_code": "FT-041",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown": 19,
+      "alert": 0,
+      "purchase_date": "2018-10-26",
+      "orders": 281,
+      "delay_rate": 0.1886
+    },
+    {
+      "vehicle_id": 42,
+      "vehicle_code": "FT-042",
+      "vehicle_model": "Isuzu NPR",
+      "vehicle_status": "Active",
+      "breakdown": 14,
+      "alert": 0,
+      "purchase_date": "2020-05-26",
+      "orders": 0,
+      "delay_rate": 0.0
+    },
+    {
+      "vehicle_id": 43,
+      "vehicle_code": "FT-043",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Maintenance",
+      "breakdown": 19,
+      "alert": 1,
+      "purchase_date": "2019-03-23",
+      "orders": 291,
+      "delay_rate": 0.1856
+    },
+    {
+      "vehicle_id": 44,
+      "vehicle_code": "FT-044",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown": 0,
+      "alert": 0,
+      "purchase_date": "2023-06-07",
+      "orders": 843,
+      "delay_rate": 0.2147
+    },
+    {
+      "vehicle_id": 45,
+      "vehicle_code": "FT-045",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown": 5,
+      "alert": 0,
+      "purchase_date": "2023-05-14",
+      "orders": 315,
+      "delay_rate": 0.1937
+    }
+  ],
+  "driver_summary": {
+    "total_drivers": 55,
+    "top_performers": [
+      {
+        "driver_id": "40",
+        "driver_name": "Joseph Thompson",
+        "employment_type": "Full-time",
+        "experience_years": 2,
+        "performance_rating": 4,
+        "total_orders": 464,
+        "delay_rate": 0.1767,
+        "avg_delivery_hours": 34.95
+      },
+      {
+        "driver_id": "53",
+        "driver_name": "Michael Johnson",
+        "employment_type": "Full-time",
+        "experience_years": 2,
+        "performance_rating": 4,
+        "total_orders": 413,
+        "delay_rate": 0.1816,
+        "avg_delivery_hours": 33.22
+      },
+      {
+        "driver_id": "44",
+        "driver_name": "Susan Martinez",
+        "employment_type": "Full-time",
+        "experience_years": 2,
+        "performance_rating": 4,
+        "total_orders": 442,
+        "delay_rate": 0.1855,
+        "avg_delivery_hours": 36.1
+      },
+      {
+        "driver_id": "41",
+        "driver_name": "Christopher Rodriguez",
+        "employment_type": "Contract",
+        "experience_years": 2,
+        "performance_rating": 4,
+        "total_orders": 667,
+        "delay_rate": 0.1874,
+        "avg_delivery_hours": 35.08
+      },
+      {
+        "driver_id": "12",
+        "driver_name": "David Thompson",
+        "employment_type": "Full-time",
+        "experience_years": 4,
+        "performance_rating": 3,
+        "total_orders": 709,
+        "delay_rate": 0.1876,
+        "avg_delivery_hours": 35.09
+      }
+    ],
+    "bottom_performers": [
+      {
+        "driver_id": "27",
+        "driver_name": "Mark Brown",
+        "employment_type": "Part-time",
+        "experience_years": 3,
+        "performance_rating": 4,
+        "total_orders": 417,
+        "delay_rate": 0.2566,
+        "avg_delivery_hours": 37.45
+      },
+      {
+        "driver_id": "21",
+        "driver_name": "Robert Davis",
+        "employment_type": "Full-time",
+        "experience_years": 7,
+        "performance_rating": 5,
+        "total_orders": 443,
+        "delay_rate": 0.2483,
+        "avg_delivery_hours": 35.98
+      },
+      {
+        "driver_id": "52",
+        "driver_name": "Sarah Brown",
+        "employment_type": "Full-time",
+        "experience_years": 3,
+        "performance_rating": 3,
+        "total_orders": 389,
+        "delay_rate": 0.2442,
+        "avg_delivery_hours": 36.24
+      },
+      {
+        "driver_id": "2",
+        "driver_name": "Lisa Davis",
+        "employment_type": "Full-time",
+        "experience_years": 3,
+        "performance_rating": 4,
+        "total_orders": 404,
+        "delay_rate": 0.2401,
+        "avg_delivery_hours": 35.96
+      },
+      {
+        "driver_id": "13",
+        "driver_name": "John Moore",
+        "employment_type": "Full-time",
+        "experience_years": 7,
+        "performance_rating": 3,
+        "total_orders": 378,
+        "delay_rate": 0.2381,
+        "avg_delivery_hours": 34.43
+      }
+    ]
+  }
 }

@@ -1,82 +1,965 @@
 {
   "hubs": [
-    "San Antonio Hub",
+    "Dallas Main Hub",
     "Houston Hub",
     "Austin Hub",
+    "San Antonio Hub",
     "Fort Worth Hub",
-    "Dallas Main Hub",
     "El Paso Hub"
   ],
   "vehicles": [
-    "Freightliner M2",
-    "Mercedes Sprinter",
-    "Ford F-150",
-    "Ram ProMaster",
-    "Ford Transit",
-    "Chevrolet Silverado",
-    "Isuzu NPR",
     "Chevrolet Express",
-    "International DuraStar"
+    "Chevrolet Silverado",
+    "Ford F-150",
+    "Ford Transit",
+    "Freightliner M2",
+    "International DuraStar",
+    "Isuzu NPR",
+    "Mercedes Sprinter",
+    "Ram ProMaster"
   ],
   "drivers": [
-    "Thomas Thomas",
-    "James Rodriguez",
-    "Daniel Davis",
-    "Jennifer Martinez",
-    "Daniel Martin",
-    "Christopher Williams",
-    "Christopher Martin",
-    "Joseph Rodriguez",
-    "Jessica Martinez",
-    "Daniel Lee",
-    "Mary Rodriguez",
-    "Sarah Brown",
-    "Mark Jones",
-    "Michael Johnson",
-    "William Miller",
-    "Lisa Lee",
-    "Barbara Clark",
-    "Robert Davis",
-    "Sarah Martinez",
-    "Jennifer Thompson",
-    "Barbara Garcia",
     "Sarah Lopez",
-    "Michael Williams",
-    "Matthew Williams",
-    "Charles Garcia",
-    "Charles Harris",
-    "John Moore",
-    "Matthew Anderson",
-    "Mark Brown",
+    "Lisa Davis",
+    "Steven Anderson",
     "James Garcia",
-    "Joseph Thompson",
-    "Patricia Miller",
-    "Lisa Miller",
-    "Mark Harris",
-    "Elizabeth Davis",
-    "Christopher Rodriguez",
-    "David Thompson",
-    "Susan Martinez",
+    "Christopher Martin",
     "Mary Moore",
     "Steven Williams",
-    "Mary White",
-    "Karen Smith",
-    "Christopher Miller",
-    "Susan Garcia",
-    "Steven Anderson",
-    "Richard Brown",
     "Joseph Williams",
-    "Matthew Wilson",
-    "Lisa Davis",
-    "Kevin Miller",
+    "Richard Brown",
+    "Christopher Williams",
+    "Matthew Anderson",
+    "David Thompson",
+    "John Moore",
+    "Charles Harris",
+    "William Miller",
+    "Jessica Martinez",
+    "Daniel Martin",
     "John Wilson",
+    "Sarah Martinez",
+    "Jennifer Martinez",
+    "Robert Davis",
+    "Charles Garcia",
+    "Elizabeth Davis",
+    "Matthew Williams",
+    "Daniel Davis",
+    "Mark Jones",
+    "Mark Brown",
+    "Barbara Clark",
+    "James Rodriguez",
     "Jessica Lee",
-    "William Brown"
+    "Matthew Wilson",
+    "Mary White",
+    "Lisa Miller",
+    "Christopher Miller",
+    "Kevin Miller",
+    "Karen Smith",
+    "Barbara Garcia",
+    "Daniel Lee",
+    "Patricia Miller",
+    "Joseph Thompson",
+    "Christopher Rodriguez",
+    "Susan Garcia",
+    "Thomas Thomas",
+    "Susan Martinez",
+    "Mary Rodriguez",
+    "Jennifer Thompson",
+    "Charles Harris",
+    "Mark Harris",
+    "Daniel Martin",
+    "Joseph Rodriguez",
+    "Lisa Lee",
+    "Sarah Brown",
+    "Michael Johnson",
+    "William Brown",
+    "Michael Williams"
   ],
   "vehicle_types": [
-    "Truck",
-    "Van",
+    "Box Truck",
     "Pickup",
-    "Box Truck"
+    "Truck",
+    "Van"
+  ],
+  "hub_details": [
+    {
+      "hub_id": 1,
+      "hub_name": "Dallas Main Hub",
+      "hub_capacity": 250
+    },
+    {
+      "hub_id": 2,
+      "hub_name": "Houston Hub",
+      "hub_capacity": 380
+    },
+    {
+      "hub_id": 3,
+      "hub_name": "Austin Hub",
+      "hub_capacity": 220
+    },
+    {
+      "hub_id": 4,
+      "hub_name": "San Antonio Hub",
+      "hub_capacity": 200
+    },
+    {
+      "hub_id": 5,
+      "hub_name": "Fort Worth Hub",
+      "hub_capacity": 180
+    },
+    {
+      "hub_id": 6,
+      "hub_name": "El Paso Hub",
+      "hub_capacity": 150
+    }
+  ],
+  "vehicle_details": [
+    {
+      "vehicle_id": 1,
+      "vehicle_code": "FT-001",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 5,
+      "alert": 0,
+      "purchase_date": "2022-07-22"
+    },
+    {
+      "vehicle_id": 2,
+      "vehicle_code": "FT-002",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 25,
+      "alert": 1,
+      "purchase_date": "2019-10-05"
+    },
+    {
+      "vehicle_id": 3,
+      "vehicle_code": "FT-003",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 11,
+      "alert": 0,
+      "purchase_date": "2022-10-13"
+    },
+    {
+      "vehicle_id": 4,
+      "vehicle_code": "FT-004",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 7,
+      "alert": 0,
+      "purchase_date": "2020-11-12"
+    },
+    {
+      "vehicle_id": 5,
+      "vehicle_code": "FT-005",
+      "vehicle_model": "Chevrolet Silverado",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 11,
+      "alert": 1,
+      "purchase_date": "2021-10-07"
+    },
+    {
+      "vehicle_id": 6,
+      "vehicle_code": "FT-006",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 15,
+      "alert": 0,
+      "purchase_date": "2020-12-11"
+    },
+    {
+      "vehicle_id": 7,
+      "vehicle_code": "FT-007",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 13,
+      "alert": 0,
+      "purchase_date": "2020-01-25"
+    },
+    {
+      "vehicle_id": 8,
+      "vehicle_code": "FT-008",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 5,
+      "alert": 0,
+      "purchase_date": "2020-01-25"
+    },
+    {
+      "vehicle_id": 9,
+      "vehicle_code": "FT-009",
+      "vehicle_model": "Isuzu NPR",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 17,
+      "alert": 0,
+      "purchase_date": "2019-03-18"
+    },
+    {
+      "vehicle_id": 10,
+      "vehicle_code": "FT-010",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 28,
+      "alert": 0,
+      "purchase_date": "2019-12-20"
+    },
+    {
+      "vehicle_id": 11,
+      "vehicle_code": "FT-011",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 15,
+      "alert": 0,
+      "purchase_date": "2021-05-12"
+    },
+    {
+      "vehicle_id": 12,
+      "vehicle_code": "FT-012",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 5,
+      "alert": 0,
+      "purchase_date": "2023-09-28"
+    },
+    {
+      "vehicle_id": 13,
+      "vehicle_code": "FT-013",
+      "vehicle_model": "Isuzu NPR",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 13,
+      "alert": 0,
+      "purchase_date": "2021-06-19"
+    },
+    {
+      "vehicle_id": 14,
+      "vehicle_code": "FT-014",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 10,
+      "alert": 0,
+      "purchase_date": "2019-11-10"
+    },
+    {
+      "vehicle_id": 15,
+      "vehicle_code": "FT-015",
+      "vehicle_model": "Chevrolet Silverado",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 15,
+      "alert": 0,
+      "purchase_date": "2023-02-26"
+    },
+    {
+      "vehicle_id": 16,
+      "vehicle_code": "FT-016",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 10,
+      "alert": 0,
+      "purchase_date": "2021-01-11"
+    },
+    {
+      "vehicle_id": 17,
+      "vehicle_code": "FT-017",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 3,
+      "alert": 0,
+      "purchase_date": "2023-03-10"
+    },
+    {
+      "vehicle_id": 18,
+      "vehicle_code": "FT-018",
+      "vehicle_model": "Ram ProMaster",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 7,
+      "alert": 0,
+      "purchase_date": "2023-02-11"
+    },
+    {
+      "vehicle_id": 19,
+      "vehicle_code": "FT-019",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 14,
+      "alert": 0,
+      "purchase_date": "2020-12-22"
+    },
+    {
+      "vehicle_id": 20,
+      "vehicle_code": "FT-020",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 24,
+      "alert": 1,
+      "purchase_date": "2018-03-24"
+    },
+    {
+      "vehicle_id": 21,
+      "vehicle_code": "FT-021",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 7,
+      "alert": 0,
+      "purchase_date": "2020-11-12"
+    },
+    {
+      "vehicle_id": 22,
+      "vehicle_code": "FT-022",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 3,
+      "alert": 1,
+      "purchase_date": "2022-01-05"
+    },
+    {
+      "vehicle_id": 23,
+      "vehicle_code": "FT-023",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 5,
+      "alert": 0,
+      "purchase_date": "2021-12-18"
+    },
+    {
+      "vehicle_id": 24,
+      "vehicle_code": "FT-024",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 17,
+      "alert": 1,
+      "purchase_date": "2018-06-24"
+    },
+    {
+      "vehicle_id": 25,
+      "vehicle_code": "FT-025",
+      "vehicle_model": "Ram ProMaster",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 23,
+      "alert": 1,
+      "purchase_date": "2019-03-10"
+    },
+    {
+      "vehicle_id": 26,
+      "vehicle_code": "FT-026",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 12,
+      "alert": 0,
+      "purchase_date": "2022-10-19"
+    },
+    {
+      "vehicle_id": 27,
+      "vehicle_code": "FT-027",
+      "vehicle_model": "Ram ProMaster",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 14,
+      "alert": 1,
+      "purchase_date": "2020-11-01"
+    },
+    {
+      "vehicle_id": 28,
+      "vehicle_code": "FT-028",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 5,
+      "alert": 0,
+      "purchase_date": "2020-04-16"
+    },
+    {
+      "vehicle_id": 29,
+      "vehicle_code": "FT-029",
+      "vehicle_model": "Chevrolet Express",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 7,
+      "alert": 1,
+      "purchase_date": "2021-04-26"
+    },
+    {
+      "vehicle_id": 30,
+      "vehicle_code": "FT-030",
+      "vehicle_model": "Ford F-150",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 22,
+      "alert": 1,
+      "purchase_date": "2018-04-11"
+    },
+    {
+      "vehicle_id": 31,
+      "vehicle_code": "FT-031",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 17,
+      "alert": 0,
+      "purchase_date": "2021-04-06"
+    },
+    {
+      "vehicle_id": 32,
+      "vehicle_code": "FT-032",
+      "vehicle_model": "Chevrolet Silverado",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 1,
+      "alert": 0,
+      "purchase_date": "2022-04-14"
+    },
+    {
+      "vehicle_id": 33,
+      "vehicle_code": "FT-033",
+      "vehicle_model": "Ford Transit",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 16,
+      "alert": 0,
+      "purchase_date": "2020-10-25"
+    },
+    {
+      "vehicle_id": 34,
+      "vehicle_code": "FT-034",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 10,
+      "alert": 0,
+      "purchase_date": "2019-08-08"
+    },
+    {
+      "vehicle_id": 35,
+      "vehicle_code": "FT-035",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 9,
+      "alert": 1,
+      "purchase_date": "2022-02-28"
+    },
+    {
+      "vehicle_id": 36,
+      "vehicle_code": "FT-036",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 19,
+      "alert": 0,
+      "purchase_date": "2019-08-15"
+    },
+    {
+      "vehicle_id": 37,
+      "vehicle_code": "FT-037",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 9,
+      "alert": 0,
+      "purchase_date": "2023-07-13"
+    },
+    {
+      "vehicle_id": 38,
+      "vehicle_code": "FT-038",
+      "vehicle_model": "Ford F-150",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 11,
+      "alert": 0,
+      "purchase_date": "2023-01-06"
+    },
+    {
+      "vehicle_id": 39,
+      "vehicle_code": "FT-039",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 7,
+      "alert": 0,
+      "purchase_date": "2019-10-19"
+    },
+    {
+      "vehicle_id": 40,
+      "vehicle_code": "FT-040",
+      "vehicle_model": "Ford F-150",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 13,
+      "alert": 1,
+      "purchase_date": "2020-02-22"
+    },
+    {
+      "vehicle_id": 41,
+      "vehicle_code": "FT-041",
+      "vehicle_model": "Freightliner M2",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 19,
+      "alert": 0,
+      "purchase_date": "2018-10-26"
+    },
+    {
+      "vehicle_id": 42,
+      "vehicle_code": "FT-042",
+      "vehicle_model": "Isuzu NPR",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 14,
+      "alert": 0,
+      "purchase_date": "2020-05-26"
+    },
+    {
+      "vehicle_id": 43,
+      "vehicle_code": "FT-043",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Maintenance",
+      "breakdown_maintenance_count": 19,
+      "alert": 1,
+      "purchase_date": "2019-03-23"
+    },
+    {
+      "vehicle_id": 44,
+      "vehicle_code": "FT-044",
+      "vehicle_model": "International DuraStar",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 0,
+      "alert": 0,
+      "purchase_date": "2023-06-07"
+    },
+    {
+      "vehicle_id": 45,
+      "vehicle_code": "FT-045",
+      "vehicle_model": "Mercedes Sprinter",
+      "vehicle_status": "Active",
+      "breakdown_maintenance_count": 5,
+      "alert": 0,
+      "purchase_date": "2023-05-14"
+    }
+  ],
+  "driver_details": [
+    {
+      "driver_id": "1",
+      "driver_name": "Sarah Lopez",
+      "employment_type": "Contract",
+      "experience_years": 6.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-11-23"
+    },
+    {
+      "driver_id": "2",
+      "driver_name": "Lisa Davis",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 4.0,
+      "hire_date": "2019-06-19"
+    },
+    {
+      "driver_id": "3",
+      "driver_name": "Steven Anderson",
+      "employment_type": "Full-time",
+      "experience_years": 1.0,
+      "performance_rating": 4.0,
+      "hire_date": "2022-08-18"
+    },
+    {
+      "driver_id": "4",
+      "driver_name": "James Garcia",
+      "employment_type": "Full-time",
+      "experience_years": 7.0,
+      "performance_rating": 5.0,
+      "hire_date": "2021-08-06"
+    },
+    {
+      "driver_id": "5",
+      "driver_name": "Christopher Martin",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 5.0,
+      "hire_date": "2023-07-12"
+    },
+    {
+      "driver_id": "6",
+      "driver_name": "Mary Moore",
+      "employment_type": "Part-time",
+      "experience_years": 2.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-10-21"
+    },
+    {
+      "driver_id": "7",
+      "driver_name": "Steven Williams",
+      "employment_type": "Full-time",
+      "experience_years": 2.0,
+      "performance_rating": 3.0,
+      "hire_date": "2019-07-01"
+    },
+    {
+      "driver_id": "8",
+      "driver_name": "Joseph Williams",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 3.0,
+      "hire_date": "2019-01-28"
+    },
+    {
+      "driver_id": "9",
+      "driver_name": "Richard Brown",
+      "employment_type": "Part-time",
+      "experience_years": 3.0,
+      "performance_rating": 4.0,
+      "hire_date": "2023-08-03"
+    },
+    {
+      "driver_id": "10",
+      "driver_name": "Christopher Williams",
+      "employment_type": "Full-time",
+      "experience_years": 6.0,
+      "performance_rating": 5.0,
+      "hire_date": "2021-03-28"
+    },
+    {
+      "driver_id": "11",
+      "driver_name": "Matthew Anderson",
+      "employment_type": "Full-time",
+      "experience_years": 5.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-01-14"
+    },
+    {
+      "driver_id": "12",
+      "driver_name": "David Thompson",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 3.0,
+      "hire_date": "2023-09-10"
+    },
+    {
+      "driver_id": "13",
+      "driver_name": "John Moore",
+      "employment_type": "Full-time",
+      "experience_years": 7.0,
+      "performance_rating": 3.0,
+      "hire_date": "2022-05-17"
+    },
+    {
+      "driver_id": "14",
+      "driver_name": "Charles Harris",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 3.0,
+      "hire_date": "2019-03-14"
+    },
+    {
+      "driver_id": "15",
+      "driver_name": "William Miller",
+      "employment_type": "Full-time",
+      "experience_years": 2.0,
+      "performance_rating": 5.0,
+      "hire_date": "2021-04-01"
+    },
+    {
+      "driver_id": "16",
+      "driver_name": "Jessica Martinez",
+      "employment_type": "Full-time",
+      "experience_years": 5.0,
+      "performance_rating": 3.0,
+      "hire_date": "2023-10-15"
+    },
+    {
+      "driver_id": "17",
+      "driver_name": "Daniel Martin",
+      "employment_type": "Full-time",
+      "experience_years": 5.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-05-09"
+    },
+    {
+      "driver_id": "18",
+      "driver_name": "John Wilson",
+      "employment_type": "Part-time",
+      "experience_years": 10.0,
+      "performance_rating": 5.0,
+      "hire_date": "2021-10-23"
+    },
+    {
+      "driver_id": "19",
+      "driver_name": "Sarah Martinez",
+      "employment_type": "Full-time",
+      "experience_years": 1.0,
+      "performance_rating": 3.0,
+      "hire_date": "2023-06-13"
+    },
+    {
+      "driver_id": "20",
+      "driver_name": "Jennifer Martinez",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 3.0,
+      "hire_date": "2019-02-09"
+    },
+    {
+      "driver_id": "21",
+      "driver_name": "Robert Davis",
+      "employment_type": "Full-time",
+      "experience_years": 7.0,
+      "performance_rating": 5.0,
+      "hire_date": "2022-07-08"
+    },
+    {
+      "driver_id": "22",
+      "driver_name": "Charles Garcia",
+      "employment_type": "Full-time",
+      "experience_years": 6.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-07-04"
+    },
+    {
+      "driver_id": "23",
+      "driver_name": "Elizabeth Davis",
+      "employment_type": "Full-time",
+      "experience_years": 5.0,
+      "performance_rating": 4.0,
+      "hire_date": "2020-05-06"
+    },
+    {
+      "driver_id": "24",
+      "driver_name": "Matthew Williams",
+      "employment_type": "Full-time",
+      "experience_years": 1.0,
+      "performance_rating": 2.0,
+      "hire_date": "2021-02-16"
+    },
+    {
+      "driver_id": "25",
+      "driver_name": "Daniel Davis",
+      "employment_type": "Full-time",
+      "experience_years": 5.0,
+      "performance_rating": 3.0,
+      "hire_date": "2023-08-16"
+    },
+    {
+      "driver_id": "26",
+      "driver_name": "Mark Jones",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 3.0,
+      "hire_date": "2020-03-10"
+    },
+    {
+      "driver_id": "27",
+      "driver_name": "Mark Brown",
+      "employment_type": "Part-time",
+      "experience_years": 3.0,
+      "performance_rating": 4.0,
+      "hire_date": "2020-11-16"
+    },
+    {
+      "driver_id": "28",
+      "driver_name": "Barbara Clark",
+      "employment_type": "Full-time",
+      "experience_years": 5.0,
+      "performance_rating": 3.0,
+      "hire_date": "2021-08-07"
+    },
+    {
+      "driver_id": "29",
+      "driver_name": "James Rodriguez",
+      "employment_type": "Full-time",
+      "experience_years": 6.0,
+      "performance_rating": 3.0,
+      "hire_date": "2021-08-04"
+    },
+    {
+      "driver_id": "30",
+      "driver_name": "Jessica Lee",
+      "employment_type": "Full-time",
+      "experience_years": 7.0,
+      "performance_rating": 4.0,
+      "hire_date": "2023-07-10"
+    },
+    {
+      "driver_id": "31",
+      "driver_name": "Matthew Wilson",
+      "employment_type": "Full-time",
+      "experience_years": 2.0,
+      "performance_rating": 1.0,
+      "hire_date": "2022-10-01"
+    },
+    {
+      "driver_id": "32",
+      "driver_name": "Mary White",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 3.0,
+      "hire_date": "2019-06-06"
+    },
+    {
+      "driver_id": "33",
+      "driver_name": "Lisa Miller",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 4.0,
+      "hire_date": "2020-06-04"
+    },
+    {
+      "driver_id": "34",
+      "driver_name": "Christopher Miller",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-05-15"
+    },
+    {
+      "driver_id": "35",
+      "driver_name": "Kevin Miller",
+      "employment_type": "Full-time",
+      "experience_years": 5.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-03-20"
+    },
+    {
+      "driver_id": "36",
+      "driver_name": "Karen Smith",
+      "employment_type": "Full-time",
+      "experience_years": 1.0,
+      "performance_rating": 1.0,
+      "hire_date": "2022-04-10"
+    },
+    {
+      "driver_id": "37",
+      "driver_name": "Barbara Garcia",
+      "employment_type": "Full-time",
+      "experience_years": 6.0,
+      "performance_rating": 3.0,
+      "hire_date": "2020-10-22"
+    },
+    {
+      "driver_id": "38",
+      "driver_name": "Daniel Lee",
+      "employment_type": "Full-time",
+      "experience_years": 10.0,
+      "performance_rating": 5.0,
+      "hire_date": "2019-11-03"
+    },
+    {
+      "driver_id": "39",
+      "driver_name": "Patricia Miller",
+      "employment_type": "Part-time",
+      "experience_years": 2.0,
+      "performance_rating": 2.0,
+      "hire_date": "2019-06-26"
+    },
+    {
+      "driver_id": "40",
+      "driver_name": "Joseph Thompson",
+      "employment_type": "Full-time",
+      "experience_years": 2.0,
+      "performance_rating": 4.0,
+      "hire_date": "2020-06-05"
+    },
+    {
+      "driver_id": "41",
+      "driver_name": "Christopher Rodriguez",
+      "employment_type": "Contract",
+      "experience_years": 2.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-11-27"
+    },
+    {
+      "driver_id": "42",
+      "driver_name": "Susan Garcia",
+      "employment_type": "Full-time",
+      "experience_years": 10.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-05-08"
+    },
+    {
+      "driver_id": "43",
+      "driver_name": "Thomas Thomas",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 4.0,
+      "hire_date": "2020-01-01"
+    },
+    {
+      "driver_id": "44",
+      "driver_name": "Susan Martinez",
+      "employment_type": "Full-time",
+      "experience_years": 2.0,
+      "performance_rating": 4.0,
+      "hire_date": "2021-02-16"
+    },
+    {
+      "driver_id": "45",
+      "driver_name": "Mary Rodriguez",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 4.0,
+      "hire_date": "2022-12-07"
+    },
+    {
+      "driver_id": "46",
+      "driver_name": "Jennifer Thompson",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 3.0,
+      "hire_date": "2023-02-01"
+    },
+    {
+      "driver_id": "47",
+      "driver_name": "Charles Harris",
+      "employment_type": "Full-time",
+      "experience_years": 7.0,
+      "performance_rating": 5.0,
+      "hire_date": "2020-07-27"
+    },
+    {
+      "driver_id": "48",
+      "driver_name": "Mark Harris",
+      "employment_type": "Part-time",
+      "experience_years": 3.0,
+      "performance_rating": 3.0,
+      "hire_date": "2020-08-14"
+    },
+    {
+      "driver_id": "49",
+      "driver_name": "Daniel Martin",
+      "employment_type": "Full-time",
+      "experience_years": 4.0,
+      "performance_rating": 3.0,
+      "hire_date": "2021-02-21"
+    },
+    {
+      "driver_id": "50",
+      "driver_name": "Joseph Rodriguez",
+      "employment_type": "Full-time",
+      "experience_years": 6.0,
+      "performance_rating": 3.0,
+      "hire_date": "2020-02-01"
+    },
+    {
+      "driver_id": "51",
+      "driver_name": "Lisa Lee",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 3.0,
+      "hire_date": "2020-04-08"
+    },
+    {
+      "driver_id": "52",
+      "driver_name": "Sarah Brown",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 3.0,
+      "hire_date": "2019-07-16"
+    },
+    {
+      "driver_id": "53",
+      "driver_name": "Michael Johnson",
+      "employment_type": "Full-time",
+      "experience_years": 2.0,
+      "performance_rating": 4.0,
+      "hire_date": "2022-09-16"
+    },
+    {
+      "driver_id": "54",
+      "driver_name": "William Brown",
+      "employment_type": "Full-time",
+      "experience_years": 7.0,
+      "performance_rating": 4.0,
+      "hire_date": "2022-06-02"
+    },
+    {
+      "driver_id": "55",
+      "driver_name": "Michael Williams",
+      "employment_type": "Full-time",
+      "experience_years": 3.0,
+      "performance_rating": 3.0,
+      "hire_date": "2021-10-07"
+    }
   ]
 }

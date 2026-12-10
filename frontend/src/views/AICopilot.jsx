@@ -1,0 +1,279 @@
+import { useState, useEffect, useRef } from 'react'
+import {
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  AreaChart,
+  Area,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  ResponsiveContainer,
+} from 'recharts'
+import { Send, RefreshCw, Loader2, Sparkles, CheckCircle2 } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ENDPOINTS, api } from '../lib/api'
+
+const CHART_COLORS = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#dc2626', '#3b82f6']
+
+const STARTER_QUESTIONS = [
+  'Which hub has the highest delay rate? Show a chart.',
+  'What are the top delay reasons?',
+  'Show the monthly delay rate trend.',
+  'How is the fleet maintenance status?',
+  'How accurate are the ML benchmark models?',
+]
+
+function DynamicChart({ chartSpec }) {
+  if (!chartSpec?.has_chart || !Array.isArray(chartSpec.data) || chartSpec.data.length === 0) {
+    return null
+  }
+  const { chart_type, title, x_key, y_key, data } = chartSpec
+
+  return (
+    <div className="mt-3 p-4 rounded-xl bg-[rgb(var(--background)/0.6)] border border-[rgb(var(--border)/0.5)]">
+      <div className="text-xs font-semibold text-accent-cyan mb-3">{title}</div>
+      <div className="h-56 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          {chart_type === 'line' ? (
+            <LineChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
+              <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
+              <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
+              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
+              <Line type="monotone" dataKey={y_key} stroke="#06b6d4" strokeWidth={2.5} dot={{ r: 3 }} />
+            </LineChart>
+          ) : chart_type === 'area' ? (
+            <AreaChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
+              <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
+              <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
+              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
+              <Area type="monotone" dataKey={y_key} stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.25} />
+            </AreaChart>
+          ) : chart_type === 'pie' ? (
+            <PieChart>
+              <Pie data={data} dataKey={y_key} nameKey={x_key} outerRadius={80} label>
+                {data.map((_, idx) => (
+                  <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
+            </PieChart>
+          ) : (
+            <BarChart data={data}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
+              <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
+              <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
+              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
+              <Bar dataKey={y_key} radius={[5, 5, 0, 0]}>
+                {data.map((_, idx) => (
+                  <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
+}
+
+export default function AICopilot() {
+  const [messages, setMessages] = useState([])
+  const [input, setInput] = useState('')
+  const [loading, setLoading] = useState(false)
+  const containerRef = useRef(null)
+
+  const sendMessage = async (overrideText) => {
+    const text = (overrideText ?? input).trim()
+    if (!text || loading) return
+
+    const userMsg = { role: 'user', content: text }
+    const historyPayload = messages.slice(-6).map((m) => ({
+      role: m.role,
+      content: m.content,
+    }))
+
+    setMessages((prev) => [...prev, userMsg])
+    if (!overrideText) setInput('')
+    setLoading(true)
+
+    try {
+      const res = await api.post(ENDPOINTS.chat, {
+        message: text,
+        history: historyPayload,
+      })
+      const payload = res.data || {}
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: payload.answer || 'No analysis returned.',
+          chart_spec: payload.chart_spec,
+          recommendations: payload.actionable_recommendations || [],
+          followups: payload.suggested_followups || [],
+        },
+      ])
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: 'Unable to reach Seam AI backend (`/api/v1/ai/chat`). Verify the API server is online.',
+        },
+      ])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleKey = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage()
+    }
+  }
+
+  useEffect(() => {
+    if (containerRef.current) {
+      containerRef.current.scrollTop = containerRef.current.scrollHeight
+    }
+  }, [messages, loading])
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+      className="space-y-4"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
+            <Sparkles className="w-6 h-6 text-accent-cyan" />
+            <span>Seam AI Executive Copilot</span>
+          </h1>
+          <p className="text-sm text-[rgb(var(--muted-foreground))]">
+            Data-grounded KPI Q&amp;A with live validated Recharts visualization
+          </p>
+        </div>
+        <button
+          onClick={() => setMessages([])}
+          className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[rgb(var(--secondary))] text-xs font-semibold hover:text-accent-cyan transition-colors"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Clear Chat</span>
+        </button>
+      </div>
+
+      {/* Quick Prompts */}
+      <div className="flex flex-wrap gap-2">
+        {STARTER_QUESTIONS.map((q) => (
+          <button
+            key={q}
+            onClick={() => sendMessage(q)}
+            disabled={loading}
+            className="px-3 py-1.5 rounded-full text-xs font-medium bg-[rgb(var(--secondary)/0.7)] border border-[rgb(var(--border)/0.6)] hover:border-accent-cyan hover:text-accent-cyan transition-colors"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
+
+      {/* Chat Thread */}
+      <div
+        ref={containerRef}
+        className="h-[58vh] min-h-[360px] overflow-y-auto glass-card space-y-4"
+      >
+        {messages.length === 0 && (
+          <div className="h-full flex flex-col items-center justify-center text-center text-[rgb(var(--muted-foreground))] px-4">
+            <Sparkles className="w-8 h-8 text-accent-cyan mb-2" />
+            <p className="text-sm font-medium">
+              Ask about hub delays, fleet maintenance, monthly trends, or ML benchmark performance.
+            </p>
+          </div>
+        )}
+
+        {messages.map((msg, idx) => (
+          <div
+            key={idx}
+            className={msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
+          >
+            <div
+              className={
+                msg.role === 'user'
+                  ? 'max-w-xl bg-accent-cyan/15 border border-accent-cyan/30 rounded-2xl px-4 py-3 text-sm'
+                  : 'w-full max-w-3xl bg-[rgb(var(--secondary)/0.65)] border border-[rgb(var(--border)/0.6)] rounded-2xl px-4 py-3 text-sm space-y-3'
+              }
+            >
+              <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+
+              {msg.chart_spec && <DynamicChart chartSpec={msg.chart_spec} />}
+
+              {Array.isArray(msg.recommendations) && msg.recommendations.length > 0 && (
+                <div className="pt-2 border-t border-[rgb(var(--border)/0.4)] space-y-1">
+                  <div className="text-xs font-semibold text-emerald-500 uppercase tracking-wider">
+                    Actionable Recommendations
+                  </div>
+                  {msg.recommendations.map((rec, i) => (
+                    <div key={i} className="flex items-start gap-1.5 text-xs text-[rgb(var(--muted-foreground))]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                      <span>{rec}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {Array.isArray(msg.followups) && msg.followups.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {msg.followups.map((fq, i) => (
+                    <button
+                      key={i}
+                      onClick={() => sendMessage(fq)}
+                      className="text-[11px] px-2.5 py-1 rounded-full bg-accent-cyan/10 border border-accent-cyan/25 text-accent-cyan hover:bg-accent-cyan/20 transition-colors"
+                    >
+                      {fq}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+
+        {loading && (
+          <div className="flex items-center gap-2 text-xs text-[rgb(var(--muted-foreground))]">
+            <Loader2 className="w-4 h-4 animate-spin text-accent-cyan" />
+            <span>Querying verified telemetry &amp; generating chart…</span>
+          </div>
+        )}
+      </div>
+
+      {/* Input */}
+      <div className="flex gap-2 items-end">
+        <textarea
+          rows={2}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKey}
+          placeholder="Ask Seam AI about hubs, delays, fleet, or ML models…"
+          className="glass-input flex-1 resize-none"
+        />
+        <button
+          onClick={() => sendMessage()}
+          disabled={loading || !input.trim()}
+          aria-label="Send message"
+          className="px-4 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-semibold hover:opacity-95 disabled:opacity-50"
+        >
+          <Send className="w-5 h-5" />
+        </button>
+      </div>
+    </motion.div>
+  )
+}

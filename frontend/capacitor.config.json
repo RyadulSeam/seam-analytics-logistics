@@ -1,0 +1,6 @@
+{
+  "appId": "com.seamanalytics.app",
+  "appName": "Seam Analytics",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

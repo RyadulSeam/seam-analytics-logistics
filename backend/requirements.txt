@@ -1,10 +1,10 @@
-fastapi
-uvicorn
-pydantic
+fastapi==0.165.0
+uvicorn==0.55.0
+pydantic==2.14.4
 joblib==1.5.3
 scikit-learn==1.9.0
 xgboost==3.3.0
 pandas==3.0.0
 numpy==2.4.2
-httpx
-python-dotenv
+httpx==0.28.1
+python-dotenv==1.2.2

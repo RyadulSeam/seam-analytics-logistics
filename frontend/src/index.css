@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Obsidian Dark theme */
+    --background: 6 8 15;
+    --foreground: 239 244 250;
+    --card: 15 20 32;
+    --card-foreground: 239 244 250;
+    --popover: 15 20 32;
+    --popover-foreground: 239 244 250;
+    --primary: 6 182 212;
+    --primary-foreground: 6 8 15;
+    --secondary: 30 41 59;
+    --secondary-foreground: 239 244 250;
+    --muted: 30 41 59;
+    --muted-foreground: 148 163 184;
+    --accent: 30 41 59;
+    --accent-foreground: 239 244 250;
+    --destructive: 220 38 38;
+    --destructive-foreground: 239 244 250;
+    --border: 51 65 85;
+    --input: 30 41 59;
+    --ring: 6 182 212;
+    --radius: 0.75rem;
+    --accent-cyan: 6 182 212;
+    --accent-indigo: 139 92 246;
+    --accent-emerald: 16 185 129;
+    --accent-amber: 245 158 11;
+    --accent-crimson: 220 38 38;
+  }
+
+  /* Ice Light theme */
+  [data-theme="light"] {
+    --background: 239 244 250;
+    --foreground: 15 23 42;
+    --card: 255 255 255;
+    --card-foreground: 15 23 42;
+    --popover: 255 255 255;
+    --popover-foreground: 15 23 42;
+    --primary: 8 145 178;
+    --primary-foreground: 255 255 255;
+    --secondary: 226 232 240;
+    --secondary-foreground: 15 23 42;
+    --muted: 226 232 240;
+    --muted-foreground: 71 85 105;
+    --accent: 241 245 249;
+    --accent-foreground: 15 23 42;
+    --destructive: 220 38 38;
+    --destructive-foreground: 255 255 255;
+    --border: 203 213 225;
+    --input: 241 245 249;
+    --ring: 8 145 178;
+    --radius: 0.75rem;
+    --accent-cyan: 8 145 178;
+    --accent-indigo: 124 58 237;
+    --accent-emerald: 5 150 105;
+    --accent-amber: 217 119 6;
+    --accent-crimson: 220 38 38;
+  }
+
+  body {
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overflow-x: hidden;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background-color: rgb(var(--card) / 0.85);
+    border: 1px solid rgb(var(--border) / 0.6);
+    color: rgb(var(--card-foreground));
+    @apply rounded-2xl shadow-xl backdrop-blur-md p-5;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-panel {
+    background-color: rgb(var(--card) / 0.92);
+    border: 1px solid rgb(var(--border) / 0.7);
+    color: rgb(var(--card-foreground));
+    @apply rounded-3xl shadow-2xl backdrop-blur-xl;
+  }
+
+  .sidebar-link {
+    color: rgb(var(--muted-foreground));
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer;
+  }
+
+  .sidebar-link:hover {
+    color: rgb(var(--foreground));
+    background-color: rgb(var(--secondary) / 0.65);
+  }
+
+  .sidebar-link.active {
+    @apply text-accent-cyan bg-accent-cyan/10 border-r-2 border-accent-cyan shadow-[0_0_20px_rgba(6,182,212,0.15)];
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-tight;
+  }
+
+  .badge-low {
+    @apply badge bg-emerald-500/10 text-emerald-500 border border-emerald-500/25;
+  }
+
+  .badge-medium {
+    @apply badge bg-amber-500/10 text-amber-500 border border-amber-500/25;
+  }
+
+  .badge-high {
+    @apply badge bg-crimson-500/10 text-crimson-500 border border-crimson-500/25;
+  }
+
+  .glass-input,
+  .glass-select {
+    background-color: rgb(var(--input) / 0.8);
+    border: 1px solid rgb(var(--border) / 0.7);
+    color: rgb(var(--foreground));
+    @apply rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-cyan/50 focus:border-accent-cyan transition-all duration-200;
+  }
+}
+
+@layer utilities {
+  .glow-cyan {
+    box-shadow: 0 8px 30px -10px rgba(6, 182, 212, 0.3);
+  }
+  .glow-indigo {
+    box-shadow: 0 8px 30px -10px rgba(139, 92, 246, 0.3);
+  }
+  .glow-emerald {
+    box-shadow: 0 8px 30px -10px rgba(16, 185, 129, 0.3);
+  }
+  .glow-crimson {
+    box-shadow: 0 8px 30px -10px rgba(220, 38, 38, 0.3);
+  }
+  .glow-amber {
+    box-shadow: 0 8px 30px -10px rgba(245, 158, 11, 0.3);
+  }
+
+  .specular-highlight {
+    position: relative;
+    overflow: hidden;
+  }
+  .specular-highlight::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+    transform: skewX(-25deg);
+    transition: all 0.6s ease;
+    pointer-events: none;
+  }
+  .specular-highlight:hover::before {
+    left: 100%;
+  }
+}

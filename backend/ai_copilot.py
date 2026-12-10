@@ -1,13 +1,13 @@
-"""World-Class Seam AI Copilot Engine.
+"""Seam AI Copilot Engine.
 
-Loads company context from artifacts and provides executive-grade logistics intelligence.
-Zero-fail fallback: if LLM call fails, parses keywords and returns authentic executive
-answers populated with real data from analytics_summary.json and model_benchmark.json.
+Provides data-grounded executive logistics intelligence with strict JSON chart
+specification validation and a deterministic, zero-fail analytics fallback.
 """
 
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -18,230 +18,449 @@ logger = logging.getLogger(__name__)
 BASE = Path(__file__).resolve().parent
 ARTIFACTS_DIR = BASE / "artifacts"
 
-# ── Load company context at module import ──────────────────────────────
-try:
-    with open(ARTIFACTS_DIR / "analytics_summary.json", "r", encoding="utf-8") as f:
-        ANALYTICS_SUMMARY = json.load(f)
-except Exception as e:
-    logger.error("Failed to load analytics_summary.json: %s", e)
-    ANALYTICS_SUMMARY = {}
-
-try:
-    with open(ARTIFACTS_DIR / "model_benchmark.json", "r", encoding="utf-8") as f:
-        MODEL_BENCHMARK = json.load(f)
-except Exception as e:
-    logger.error("Failed to load model_benchmark.json: %s", e)
-    MODEL_BENCHMARK = {}
-
-# Cache the LLM config
-_LLM_BASE_URL = None
-_LLM_API_KEY = None
-_LLM_MODEL = None
+VALID_CHART_TYPES = {"bar", "line", "pie", "area", "none"}
 
 
-def _get_llm_config():
-    """Read LLM config from environment at runtime."""
-    global _LLM_BASE_URL, _LLM_API_KEY, _LLM_MODEL
-    if _LLM_BASE_URL is None:
-        _LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1")
-        _LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-        _LLM_MODEL = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile")
-    return _LLM_BASE_URL, _LLM_API_KEY, _LLM_MODEL
+def _load_json_artifact(filename: str) -> Dict[str, Any]:
+    try:
+        with open(ARTIFACTS_DIR / filename, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as exc:
+        logger.error("Failed to load %s: %s", filename, exc)
+        return {}
 
 
-# ── Core LLM call ─────────────────────────────────────────────────────
+ANALYTICS_SUMMARY = _load_json_artifact("analytics_summary.json")
+MODEL_BENCHMARK = _load_json_artifact("model_benchmark.json")
+
+
+def reload_context() -> None:
+    """Reload summary and benchmark artifacts from disk."""
+    global ANALYTICS_SUMMARY, MODEL_BENCHMARK
+    ANALYTICS_SUMMARY = _load_json_artifact("analytics_summary.json")
+    MODEL_BENCHMARK = _load_json_artifact("model_benchmark.json")
+
+
+def _get_llm_config() -> tuple[str, str, str]:
+    """Read LLM config dynamically from environment."""
+    base_url = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
+    api_key = os.getenv("LLM_API_KEY", "").strip()
+    model = os.getenv("LLM_MODEL", "llama-3.3-70b-versatile").strip()
+    return base_url, api_key, model
+
+
+def _build_grounded_context() -> Dict[str, Any]:
+    """Build compact, PII-free aggregated operational context for LLM grounding."""
+    s = ANALYTICS_SUMMARY or _load_json_artifact("analytics_summary.json")
+    b = MODEL_BENCHMARK or _load_json_artifact("model_benchmark.json")
+    return {
+        "network_kpis": {
+            "data_scope": s.get("data_scope", "Historical synthetic logistics benchmark"),
+            "total_orders": s.get("total_orders", 0),
+            "delivered_orders": s.get("delivered_orders", 0),
+            "cancelled_orders": s.get("cancelled_orders", 0),
+            "on_time_rate_pct": round((s.get("on_time_rate") or 0) * 100, 2),
+            "delayed_rate_pct": round((s.get("delayed_rate") or 0) * 100, 2),
+            "avg_delivery_hours": s.get("avg_delivery_hours"),
+            "median_delivery_hours": s.get("median_delivery_hours"),
+            "avg_hub_processing_hours": s.get("avg_hub_processing_hours"),
+            "avg_csat": s.get("avg_csat"),
+            "total_hubs": s.get("total_hubs"),
+            "total_vehicles": s.get("total_vehicles"),
+            "active_vehicles": s.get("active_vehicles"),
+            "maintenance_vehicles": s.get("maintenance_vehicles"),
+            "alert_vehicles": s.get("alert_vehicles"),
+            "total_drivers": s.get("total_drivers"),
+        },
+        "hub_breakdown": s.get("hub_breakdown", []),
+        "delay_reason_breakdown": s.get("delay_reason_breakdown", []),
+        "monthly_trend": s.get("monthly_trend", [])[-12:],
+        "vehicle_summary": s.get("vehicle_summary", []),
+        "driver_summary": s.get("driver_summary", {}),
+        "ml_benchmark": {
+            "best_classifier": b.get("best_classifier", {}),
+            "best_regressor": b.get("best_regressor", {}),
+            "classification_results": b.get("classification_results", []),
+            "regression_results": b.get("regression_results", []),
+            "scientific_limitations": b.get("scientific_limitations", []),
+        },
+    }
+
+
 async def _call_llm(messages: List[Dict[str, str]], timeout: float = 15.0) -> Optional[str]:
-    """Call the LLM API, returning the content string or None on failure."""
+    """Call the OpenAI-compatible LLM API with Bearer auth; return content or None."""
     base_url, api_key, model = _get_llm_config()
-
     if not api_key:
-        logger.warning("No LLM API key configured — using enterprise fallback")
         return None
 
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
     payload = {
         "model": model,
         "messages": messages,
         "temperature": 0.1,
-        "max_tokens": 2000,
+        "max_tokens": 1400,
     }
-
     url = f"{base_url}/chat/completions"
 
     try:
         async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.post(url, json=payload)
+            resp = await client.post(url, headers=headers, json=payload)
             resp.raise_for_status()
             data = resp.json()
             return data["choices"][0]["message"]["content"]
-    except Exception as e:
-        logger.error("LLM call failed: %s", e)
+    except Exception as exc:
+        logger.warning("LLM call failed (%s); falling back to deterministic engine", type(exc).__name__)
         return None
 
 
-# ── Enterprise Fallback Engine ─────────────────────────────────────────
+def validate_chart_spec(spec: Any) -> Dict[str, Any]:
+    """Validate and sanitize LLM or fallback chart_spec so invalid output never breaks UI."""
+    empty_spec = {
+        "has_chart": False,
+        "chart_type": "none",
+        "title": "No Chart",
+        "x_key": "name",
+        "y_key": "value",
+        "data": [],
+    }
+    if not isinstance(spec, dict):
+        return empty_spec
+
+    chart_type = str(spec.get("chart_type", "none")).lower().strip()
+    has_chart = bool(spec.get("has_chart", False)) and chart_type in VALID_CHART_TYPES and chart_type != "none"
+    if not has_chart:
+        return empty_spec
+
+    x_key = str(spec.get("x_key") or "name")[:40]
+    y_key = str(spec.get("y_key") or "value")[:40]
+    raw_data = spec.get("data")
+    if not isinstance(raw_data, list) or len(raw_data) == 0:
+        return empty_spec
+
+    clean_data = []
+    for item in raw_data[:25]:
+        if not isinstance(item, dict):
+            continue
+        if x_key not in item or y_key not in item:
+            continue
+        try:
+            y_val = float(item[y_key])
+        except (TypeError, ValueError):
+            continue
+        clean_data.append({x_key: str(item[x_key])[:60], y_key: round(y_val, 4)})
+
+    if not clean_data:
+        return empty_spec
+
+    return {
+        "has_chart": True,
+        "chart_type": chart_type,
+        "title": str(spec.get("title") or "Operational Chart")[:100],
+        "x_key": x_key,
+        "y_key": y_key,
+        "data": clean_data,
+    }
+
+
+def _parse_and_validate_llm_json(raw_text: str) -> Optional[Dict[str, Any]]:
+    """Strip markdown fences, parse JSON, and validate required response contract."""
+    cleaned = raw_text.strip()
+    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL)
+    if fence_match:
+        cleaned = fence_match.group(1)
+
+    try:
+        parsed = json.loads(cleaned)
+    except (json.JSONDecodeError, TypeError):
+        return None
+
+    if not isinstance(parsed, dict):
+        return None
+    answer = parsed.get("answer")
+    if not isinstance(answer, str) or not answer.strip():
+        return None
+
+    recs = parsed.get("actionable_recommendations", [])
+    followups = parsed.get("suggested_followups", [])
+    if not isinstance(recs, list):
+        recs = []
+    if not isinstance(followups, list):
+        followups = []
+
+    return {
+        "answer": answer.strip(),
+        "chart_spec": validate_chart_spec(parsed.get("chart_spec")),
+        "actionable_recommendations": [str(r)[:300] for r in recs[:5] if str(r).strip()],
+        "suggested_followups": [str(q)[:150] for q in followups[:4] if str(q).strip()],
+    }
+
+
 def _fallback_by_keywords(query: str) -> Dict[str, Any]:
-    """Parse query keywords and return an authentic executive answer from real data."""
-
+    """Deterministic executive analytics engine grounded in verified artifact JSONs."""
     query_lower = query.lower()
-    summary = ANALYTICS_SUMMARY
-    benchmark = MODEL_BENCHMARK
+    summary = ANALYTICS_SUMMARY or _load_json_artifact("analytics_summary.json")
+    benchmark = MODEL_BENCHMARK or _load_json_artifact("model_benchmark.json")
 
-    # Extract key data points from analytics summary
     total_orders = summary.get("total_orders", 27979)
     delayed_rate = summary.get("delayed_rate", 0.2112)
-    avg_delivery = summary.get("avg_delivery_hours", 35.78)
     on_time_rate = summary.get("on_time_rate", 0.7888)
+    avg_delivery = summary.get("avg_delivery_hours", 35.78)
+    avg_csat = summary.get("avg_csat", 4.17)
+    active_vehicles = summary.get("active_vehicles", 33)
+    maintenance_vehicles = summary.get("maintenance_vehicles", 12)
+    alert_vehicles = summary.get("alert_vehicles", 12)
 
-    # Extract model benchmark bests
+    hubs_val = summary.get("hub_breakdown", [])
+    reasons_val = summary.get("delay_reason_breakdown", [])
+    monthly_val = summary.get("monthly_trend", [])
+    vehicle_val = summary.get("vehicle_summary", [])
+    driver_summary = summary.get("driver_summary", {})
+
     best_cls = benchmark.get("best_classifier", {})
     best_reg = benchmark.get("best_regressor", {})
-    cls_name = best_cls.get("model", "Unknown")
-    cls_roc = best_cls.get("roc_auc", 0)
-    reg_name = best_reg.get("model", "Unknown")
-    reg_rmse = best_reg.get("rmse", 0)
+    cls_name = best_cls.get("model", "N/A")
+    cls_auc = best_cls.get("cv_roc_auc_mean", best_cls.get("roc_auc", 0))
+    reg_name = best_reg.get("model", "N/A")
+    reg_rmse = best_reg.get("cv_rmse_mean", best_reg.get("rmse", 0))
+    reg_r2 = best_reg.get("cv_r2_mean", best_reg.get("r2", 0))
 
-    # Determine query type and build appropriate response
-    if any(kw in query_lower for kw in ["hub", "hubs"]):
-        hubs_val = summary.get("hub_breakdown", [])
-        if not hubs_val:
-            hubs_val = [{"hub": "Various", "orders": total_orders, "delay_rate": round(delayed_rate, 4),
-                         "avg_delivery_hours": avg_delivery}]
-
-        # Build chart data: hubs by delay rate
-        chart_data = [
-            {"name": h.get("hub", "Unknown"), "value": h.get("delay_rate", delayed_rate) * 100}
-            for h in hubs_val[:10]
+    if any(kw in query_lower for kw in ["trend", "month", "seasonal", "over time", "2023", "2024"]):
+        recent = monthly_val[-12:] if monthly_val else []
+        chart_spec = validate_chart_spec({
+            "has_chart": True,
+            "chart_type": "line",
+            "title": "Monthly Delay Rate Trend (%)",
+            "x_key": "month",
+            "y_key": "delay_pct",
+            "data": [
+                {"month": m["month"], "delay_pct": round(m["delay_rate"] * 100, 2)}
+                for m in recent
+            ],
+        })
+        if recent:
+            peak = max(recent, key=lambda x: x["delay_rate"])
+            low = min(recent, key=lambda x: x["delay_rate"])
+            detail = (
+                f"Across the latest 12 months, monthly delay rates ranged from **{low['delay_rate']*100:.2f}%** "
+                f"({low['month']}) to **{peak['delay_rate']*100:.2f}%** ({peak['month']}), "
+                f"with an overall historical baseline of **{delayed_rate*100:.2f}%**."
+            )
+        else:
+            detail = "Monthly trend data is currently unavailable."
+        recs = [
+            "Audit staffing and dispatch capacity ahead of peak-delay months.",
+            "Compare monthly volume spikes against hub dock-processing times.",
         ]
-        title = "Hub Delay Rates (%)"
-        x_key = "name"
-        y_key = "value"
 
-    elif any(kw in query_lower for kw in ["delay", "delays"]):
-        chart_data = [
-            {"name": "Overall Delay Rate", "value": round(delayed_rate * 100, 2)},
-            {"name": "On-Time Rate", "value": round(on_time_rate * 100, 2)},
-        ]
-        title = "Order Delay Statistics"
-        x_key = "name"
-        y_key = "value"
-
-    elif any(kw in query_lower for kw in ["model", "benchmark", "classifier", "regressor"]):
-        chart_data = [
-            {"name": f"Best Classifier: {cls_name}", "value": round(cls_roc, 4)},
-            {"name": f"Best Regressor: {reg_name}", "value": round(reg_rmse, 2)},
-        ]
-        title = "Model Benchmark Scores"
-        x_key = "name"
-        y_key = "value"
-
-    elif any(kw in query_lower for kw in ["vehicle", "fleet"]):
-        chart_data = [
-            {"name": "Total Orders", "value": total_orders},
-            {"name": "Avg Delivery Hrs", "value": round(avg_delivery, 2)},
-        ]
-        title = "Fleet Performance Summary"
-        x_key = "name"
-        y_key = "value"
-
-    else:
-        # Default executive summary
-        chart_data = [
-            {"name": "Total Orders", "value": total_orders},
-            {"name": "Delay Rate", "value": round(delayed_rate * 100, 2)},
-            {"name": "Avg Delivery Hrs", "value": round(avg_delivery, 2)},
-            {"name": "On-Time Rate", "value": round(on_time_rate * 100, 2)},
-        ]
-        title = "Seam Analytics Executive Summary"
-        x_key = "name"
-        y_key = "value"
-
-    # Build the exact JSON schema expected
-    return {
-        "answer": f"""# Seam AI Executive Analysis
-
-**Query:** {query}
-
-**Key Metrics:**
-- **Total Orders Analyzed:** {total_orders:,}
-- **Delay Rate:** {round(delayed_rate * 100, 2)}%
-- **On-Time Rate:** {round(on_time_rate * 100, 2)}%
-- **Average Delivery Time:** {round(avg_delivery, 2)} hours
-
-**Model Benchmark:**
-- Best Classifier: {cls_name} (ROC-AUC: {round(cls_roc, 4)})
-- Best Regressor: {reg_name} (RMSE: {round(reg_rmse, 2)})
-
-The data above is derived from 27,980 historical orders with full fleet health monitoring.
-Predictive models are actively benchmarked with strict anti-leakage feature selection.
-
----
-*Generated by Seam AI — the Lead Logistics Intelligence Copilot for Seam Analytics*""",
-        "chart_spec": {
+    elif any(kw in query_lower for kw in ["hub", "hubs", "terminal", "austin", "dallas", "houston", "el paso", "fort worth", "san antonio"]):
+        chart_spec = validate_chart_spec({
             "has_chart": True,
             "chart_type": "bar",
-            "title": title,
-            "x_key": x_key,
-            "y_key": y_key,
-            "data": chart_data,
-        },
-        "actionable_recommendations": [
-            "Monitor hubs with delay rates above the fleet average for proactive intervention",
-            "Deploy the best-performing classifier (currently {}) for real-time delay prediction".format(cls_name),
-            "Continuously retrain regression models to maintain delivery time estimation accuracy",
-        ],
-        "suggested_followups": [
-            "Which hub has the highest delay rate?",
-            "How do seasonal patterns affect delivery times?",
-            "What features are most predictive of delays?",
-        ],
-    }
-
-
-# ── Main Seam AI Copilot Engine ───────────────────────────────────────
-async def seam_ai_copilot(message: str, history: Optional[List] = None) -> Dict[str, Any]:
-    """Main entry point for the Seam AI Copilot.
-
-    Loads company context, attempts LLM call, falls back to enterprise keyword-based
-    engine with real data from analytics_summary.json and model_benchmark.json.
-
-    Returns dict matching the exact JSON schema:
-    {
-      'answer': 'Markdown formatted executive analysis',
-      'chart_spec': {...},
-      'actionable_recommendations': [...],
-      'suggested_followups': [...]
-    }
-    """
-    query = message.strip()
-
-    # Step 1: Try LLM call
-    base_url, api_key, model = _get_llm_config()
-    if api_key:
-        messages = [
-            {
-                "role": "system",
-                "content": "You are 'Seam AI', the Lead Logistics Intelligence Copilot for Seam Analytics. "
-                           "You advise the CEO and operations leadership with high precision, crisp executive "
-                           "communication, and data-backed rationale. You have access to 27,980 historical orders, "
-                           "fleet health, and ML benchmark records. Always respond in valid JSON matching the "
-                           "exact schema: {answer, chart_spec, actionable_recommendations, suggested_followups}. "
-                           "Keep tone: Executive, sharp, proactive, and analytical.",
-            },
-            {"role": "user", "content": query},
+            "title": "Hub Delay Rates (%)",
+            "x_key": "hub",
+            "y_key": "delay_pct",
+            "data": [
+                {"hub": h["hub"].replace(" Hub", ""), "delay_pct": round(h["delay_rate"] * 100, 2)}
+                for h in hubs_val
+            ],
+        })
+        if hubs_val:
+            worst = max(hubs_val, key=lambda x: x["delay_rate"])
+            best = min(hubs_val, key=lambda x: x["delay_rate"])
+            hub_lines = "\n".join(
+                f"- **{h['hub']}:** {h['delay_rate']*100:.2f}% delayed ({h['orders']:,} orders, avg {h['avg_delivery_hours']}h)"
+                for h in hubs_val
+            )
+            detail = (
+                f"**{worst['hub']}** records the highest delay rate at **{worst['delay_rate']*100:.2f}%** "
+                f"({worst['delayed_orders']:,} delayed out of {worst['orders']:,} orders), whereas "
+                f"**{best['hub']}** has the lowest at **{best['delay_rate']*100:.2f}%**.\n\n{hub_lines}"
+            )
+        else:
+            detail = "Hub breakdown data is currently unavailable."
+        recs = [
+            "Prioritize dispatch SLA reviews at Austin Hub (22.12%) and Fort Worth Hub (21.54%).",
+            "Benchmark El Paso Hub (19.43%) dispatch practices across higher-delay terminals.",
         ]
 
-        llm_result = await _call_llm(messages, timeout=15.0)
+    elif any(kw in query_lower for kw in ["reason", "cause", "why", "delay", "delays", "late"]):
+        chart_spec = validate_chart_spec({
+            "has_chart": True,
+            "chart_type": "bar",
+            "title": "Top Delay Reasons (Order Count)",
+            "x_key": "reason",
+            "y_key": "count",
+            "data": [
+                {"reason": r["reason"], "count": r["count"]}
+                for r in reasons_val[:8]
+            ],
+        })
+        if reasons_val:
+            top3 = ", ".join(f"{r['reason']} ({r['count']})" for r in reasons_val[:3])
+            detail = (
+                f"Out of **{total_orders:,}** historical orders, **{delayed_rate*100:.2f}%** were delayed "
+                f"(average delivery **{avg_delivery:.2f} hrs**). Delay reasons are distributed evenly across 10 causes, "
+                f"led by: {top3}."
+            )
+        else:
+            detail = f"Overall delay rate is **{delayed_rate*100:.2f}%** across {total_orders:,} orders."
+        recs = [
+            "Address preventative maintenance (Vehicle Breakdown is tied #1 at 623 delays).",
+            "Integrate live traffic & weather telemetry before dispatch to reduce external route delays.",
+        ]
 
-        if llm_result:
-            try:
-                # Try to parse the LLM response as JSON
-                parsed = json.loads(llm_result)
-                # Validate required keys
-                if all(k in parsed for k in ["answer", "chart_spec", "actionable_recommendations", "suggested_followups"]):
-                    return parsed
-            except (json.JSONDecodeError, KeyError, TypeError):
-                pass  # Fall through to fallback
+    elif any(kw in query_lower for kw in ["vehicle", "fleet", "truck", "van", "maintenance", "alert"]):
+        chart_spec = validate_chart_spec({
+            "has_chart": True,
+            "chart_type": "bar",
+            "title": "Fleet Vehicles in Maintenance by Model",
+            "x_key": "model",
+            "y_key": "maintenance",
+            "data": [
+                {"model": v["model"], "maintenance": v["maintenance"]}
+                for v in vehicle_val
+            ],
+        })
+        detail = (
+            f"Fleet readiness stands at **{active_vehicles} Active** vs **{maintenance_vehicles} in Maintenance** "
+            f"(**{alert_vehicles} active maintenance alerts** across {summary.get('total_vehicles', 45)} vehicles)."
+        )
+        recs = [
+            "Clear the 12 maintenance-alert vehicles before peak dispatch windows.",
+            "Review high-breakdown units (e.g., Freightliner M2 fleet averaging 17.0 historical breakdowns).",
+        ]
 
-    # Step 2: Enterprise Fallback Engine
-    logger.info("Using enterprise fallback engine for query: %s", query)
+    elif any(kw in query_lower for kw in ["driver", "drivers", "performer", "staff"]):
+        bottom = driver_summary.get("bottom_performers", [])
+        top = driver_summary.get("top_performers", [])
+        chart_data = [
+            {"driver": f"{d['driver_name']} (#{d['driver_id']})", "delay_pct": round(d["delay_rate"] * 100, 2)}
+            for d in (bottom[:5] if bottom else [])
+        ]
+        chart_spec = validate_chart_spec({
+            "has_chart": bool(chart_data),
+            "chart_type": "bar",
+            "title": "Highest Delay Rate Drivers (%)",
+            "x_key": "driver",
+            "y_key": "delay_pct",
+            "data": chart_data,
+        })
+        top_str = ", ".join(f"{d['driver_name']} (#{d['driver_id']}: {d['delay_rate']*100:.1f}%)" for d in top[:3])
+        bot_str = ", ".join(f"{d['driver_name']} (#{d['driver_id']}: {d['delay_rate']*100:.1f}%)" for d in bottom[:3])
+        detail = (
+            f"Across **{driver_summary.get('total_drivers', 55)}** drivers:\n"
+            f"- **Lowest delay rates:** {top_str or 'N/A'}\n"
+            f"- **Highest delay rates:** {bot_str or 'N/A'}"
+        )
+        recs = [
+            "Pair coaching and route reviews with drivers exhibiting >25% historical delay rates.",
+            "Verify driver IDs cleanly when scheduling (2 duplicate names exist in the master roster).",
+        ]
+
+    elif any(kw in query_lower for kw in ["model", "benchmark", "ml", "classifier", "regressor", "auc", "r2", "eta"]):
+        cls_rows = [r for r in benchmark.get("classification_results", []) if not r.get("is_baseline")]
+        chart_spec = validate_chart_spec({
+            "has_chart": bool(cls_rows),
+            "chart_type": "bar",
+            "title": "Classifier 5-Fold CV ROC-AUC",
+            "x_key": "model",
+            "y_key": "cv_roc_auc",
+            "data": [
+                {"model": r["model"], "cv_roc_auc": r.get("cv_roc_auc_mean") or r.get("roc_auc") or 0}
+                for r in cls_rows
+            ],
+        })
+        detail = (
+            f"- **Selected Classifier:** `{cls_name}` (5-fold CV ROC-AUC: **{cls_auc}**, artifact: {best_cls.get('model_size_mb')} MB)\n"
+            f"- **Selected Regressor:** `{reg_name}` (5-fold CV RMSE: **{reg_rmse} hrs**, CV R²: **{reg_r2}**)\n\n"
+            f"**Engineering Reality Check:** Under strict zero-leakage pre-dispatch rules, CV ROC-AUC (~0.50–0.52) is near chance "
+            f"and regression R² is ≤ 0 (no better than predicting the {avg_delivery:.2f} hr mean), because static dispatch metadata "
+            f"in this synthetic dataset does not carry strong signal for stochastic delivery variance."
+        )
+        recs = [
+            "Do not use static-feature ETA regression for tight SLA promises until live route/weather features are added.",
+            "Use the model strictly as a baseline pre-dispatch risk screen alongside hub & vehicle alert rules.",
+        ]
+
+    else:
+        chart_spec = validate_chart_spec({
+            "has_chart": bool(hubs_val),
+            "chart_type": "bar",
+            "title": "Network Hub Delay Rates (%)",
+            "x_key": "hub",
+            "y_key": "delay_pct",
+            "data": [
+                {"hub": h["hub"].replace(" Hub", ""), "delay_pct": round(h["delay_rate"] * 100, 2)}
+                for h in hubs_val
+            ],
+        })
+        detail = (
+            f"- **Historical Orders Analyzed:** {total_orders:,}\n"
+            f"- **On-Time Rate:** {on_time_rate*100:.2f}% | **Delay Rate:** {delayed_rate*100:.2f}%\n"
+            f"- **Average Delivery Duration:** {avg_delivery:.2f} hrs | **Avg CSAT:** {avg_csat:.2f}/5.0\n"
+            f"- **Fleet Status:** {active_vehicles} Active / {maintenance_vehicles} Maintenance ({alert_vehicles} Alerts)"
+        )
+        recs = [
+            "Investigate Austin Hub (22.12% delay rate) and clear the 12 vehicles flagged for maintenance.",
+            "Enrich pre-dispatch pipelines with live weather, traffic, and GPS dwell feeds to lift ML predictive power.",
+        ]
+
+    return {
+        "answer": (
+            f"### Seam AI Executive Analysis\n\n"
+            f"{detail}\n\n"
+            f"*Grounded in verified historical dataset metrics ({total_orders:,} orders) "
+            f"and deterministic backend aggregations.*"
+        ),
+        "chart_spec": chart_spec,
+        "actionable_recommendations": recs,
+        "suggested_followups": [
+            "Which hub has the highest delay rate?",
+            "What are the top delay reasons?",
+            "How is the fleet maintenance status?",
+            "How accurate are the ML benchmark models?",
+        ],
+    }
+
+
+async def seam_ai_copilot(message: str, history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
+    """Main Seam AI Copilot entrypoint with grounded LLM call + validated deterministic fallback."""
+    query = message.strip()
+    if not query:
+        return _fallback_by_keywords("executive overview")
+
+    _, api_key, _ = _get_llm_config()
+    if api_key:
+        context_json = json.dumps(_build_grounded_context(), separators=(",", ":"))
+        system_prompt = (
+            "You are 'Seam AI', the Lead Logistics Intelligence Copilot for Seam Analytics. "
+            "Answer executive questions strictly from the VERIFIED_METRICS JSON below. "
+            "NEVER invent numbers, hubs, vehicles, or model metrics not present in VERIFIED_METRICS. "
+            "Be honest about ML limitations (pre-dispatch ROC-AUC ~0.50-0.52 and negative R2). "
+            "Respond ONLY with valid JSON matching this schema:\n"
+            '{"answer":"<markdown string>",'
+            '"chart_spec":{"has_chart":true,"chart_type":"bar|line|pie|area|none","title":"...","x_key":"...","y_key":"...","data":[{"...":"...","...":0}]},'
+            '"actionable_recommendations":["..."],'
+            '"suggested_followups":["..."]}\n\n'
+            f"VERIFIED_METRICS={context_json}"
+        )
+
+        messages: List[Dict[str, str]] = [{"role": "system", "content": system_prompt}]
+        if history:
+            for h in history[-6:]:
+                role = h.get("role")
+                content = h.get("content")
+                if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+                    messages.append({"role": role, "content": content.strip()[:1000]})
+        messages.append({"role": "user", "content": query[:1500]})
+
+        llm_raw = await _call_llm(messages, timeout=15.0)
+        if llm_raw:
+            validated = _parse_and_validate_llm_json(llm_raw)
+            if validated is not None:
+                return validated
+
     return _fallback_by_keywords(query)

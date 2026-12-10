@@ -1,160 +1,487 @@
 {
+  "evaluation_protocol": {
+    "cv_scheme": "5-fold StratifiedKFold (classification) / 5-fold KFold (regression), random_state=42",
+    "holdout_split": "80/20 split (random_state=42)",
+    "preprocessing": "ColumnTransformer(SimpleImputer+StandardScaler on numeric, OneHotEncoder on categorical)",
+    "total_samples_classification": 27979,
+    "total_samples_regression": 27727,
+    "positive_class_rate": 0.2112
+  },
   "classification_results": [
     {
-      "model": "LogisticRegression",
-      "accuracy": 0.5095,
-      "precision": 0.6654,
-      "recall": 0.5095,
-      "f1": 0.5545,
-      "roc_auc": 0.5049,
-      "train_time_s": 1.0215,
-      "inference_latency_ms": 0.01,
+      "model": "DummyClassifier",
+      "is_baseline": true,
+      "accuracy": 0.7888,
+      "precision_delayed": 0.0,
+      "recall_delayed": 0.0,
+      "f1_delayed": 0.0,
+      "f1": 0.6956,
+      "roc_auc": 0.5,
+      "pr_auc": 0.2112,
+      "brier_score": 0.2112,
+      "cv_roc_auc_mean": 0.5,
+      "cv_roc_auc_std": 0.0,
+      "cv_pr_auc_mean": 0.2112,
+      "train_time_s": 0.0495,
+      "inference_latency_ms": 0.009,
       "model_size_mb": 0.0057
     },
     {
+      "model": "LogisticRegression",
+      "is_baseline": false,
+      "accuracy": 0.5059,
+      "precision_delayed": 0.2108,
+      "recall_delayed": 0.4882,
+      "f1_delayed": 0.2945,
+      "f1": 0.5511,
+      "roc_auc": 0.4995,
+      "pr_auc": 0.2117,
+      "brier_score": 0.2501,
+      "cv_roc_auc_mean": 0.492,
+      "cv_roc_auc_std": 0.0033,
+      "cv_pr_auc_mean": 0.2079,
+      "train_time_s": 0.0843,
+      "inference_latency_ms": 0.008,
+      "model_size_mb": 0.0067
+    },
+    {
       "model": "DecisionTreeClassifier",
-      "accuracy": 0.6249,
-      "precision": 0.668,
-      "recall": 0.6249,
-      "f1": 0.6438,
-      "roc_auc": 0.5029,
-      "train_time_s": 0.1205,
-      "inference_latency_ms": 0.01,
-      "model_size_mb": 0.0457
+      "is_baseline": false,
+      "accuracy": 0.537,
+      "precision_delayed": 0.209,
+      "recall_delayed": 0.4281,
+      "f1_delayed": 0.2809,
+      "f1": 0.5788,
+      "roc_auc": 0.4951,
+      "pr_auc": 0.2076,
+      "brier_score": 0.2633,
+      "cv_roc_auc_mean": 0.5063,
+      "cv_roc_auc_std": 0.0028,
+      "cv_pr_auc_mean": 0.2159,
+      "train_time_s": 0.1679,
+      "inference_latency_ms": 0.007,
+      "model_size_mb": 0.0545
     },
     {
       "model": "RandomForestClassifier",
-      "accuracy": 0.6192,
-      "precision": 0.673,
-      "recall": 0.6192,
-      "f1": 0.6418,
-      "roc_auc": 0.5133,
-      "train_time_s": 0.284,
-      "inference_latency_ms": 0.06,
-      "model_size_mb": 13.7763
+      "is_baseline": false,
+      "accuracy": 0.6169,
+      "precision_delayed": 0.22,
+      "recall_delayed": 0.3198,
+      "f1_delayed": 0.2607,
+      "f1": 0.6399,
+      "roc_auc": 0.5103,
+      "pr_auc": 0.2241,
+      "brier_score": 0.2403,
+      "cv_roc_auc_mean": 0.5155,
+      "cv_roc_auc_std": 0.0007,
+      "cv_pr_auc_mean": 0.2217,
+      "train_time_s": 0.3283,
+      "inference_latency_ms": 0.064,
+      "model_size_mb": 14.4681
     },
     {
       "model": "ExtraTreesClassifier",
-      "accuracy": 0.6246,
-      "precision": 0.6766,
-      "recall": 0.6246,
-      "f1": 0.6464,
-      "roc_auc": 0.516,
-      "train_time_s": 0.2836,
+      "is_baseline": false,
+      "accuracy": 0.6144,
+      "precision_delayed": 0.2195,
+      "recall_delayed": 0.3232,
+      "f1_delayed": 0.2615,
+      "f1": 0.6382,
+      "roc_auc": 0.5127,
+      "pr_auc": 0.2248,
+      "brier_score": 0.2399,
+      "cv_roc_auc_mean": 0.5148,
+      "cv_roc_auc_std": 0.0076,
+      "cv_pr_auc_mean": 0.2223,
+      "train_time_s": 0.3245,
       "inference_latency_ms": 0.06,
-      "model_size_mb": 19.8964
+      "model_size_mb": 20.939
     },
     {
       "model": "HistGradientBoostingClassifier",
-      "accuracy": 0.547,
-      "precision": 0.6657,
-      "recall": 0.547,
-      "f1": 0.5872,
-      "roc_auc": 0.4974,
-      "train_time_s": 1.736,
-      "inference_latency_ms": 0.01,
-      "model_size_mb": 0.084
-    },
-    {
-      "model": "XGBClassifier",
-      "accuracy": 0.7761,
-      "precision": 0.6542,
-      "recall": 0.7761,
-      "f1": 0.6943,
-      "roc_auc": 0.4969,
-      "train_time_s": 0.1279,
-      "inference_latency_ms": 0.01,
-      "model_size_mb": 0.3498
+      "is_baseline": false,
+      "accuracy": 0.5515,
+      "precision_delayed": 0.2148,
+      "recall_delayed": 0.423,
+      "f1_delayed": 0.2849,
+      "f1": 0.5912,
+      "roc_auc": 0.4987,
+      "pr_auc": 0.2132,
+      "brier_score": 0.2477,
+      "cv_roc_auc_mean": 0.5072,
+      "cv_roc_auc_std": 0.0069,
+      "cv_pr_auc_mean": 0.2158,
+      "train_time_s": 0.3692,
+      "inference_latency_ms": 0.009,
+      "model_size_mb": 0.0651
     },
     {
       "model": "MLPClassifier",
-      "accuracy": 0.6862,
-      "precision": 0.6748,
-      "recall": 0.6862,
-      "f1": 0.6803,
-      "roc_auc": 0.5168,
-      "train_time_s": 1.7702,
+      "is_baseline": false,
+      "accuracy": 0.7888,
+      "precision_delayed": 0.0,
+      "recall_delayed": 0.0,
+      "f1_delayed": 0.0,
+      "f1": 0.6956,
+      "roc_auc": 0.4998,
+      "pr_auc": 0.2087,
+      "brier_score": 0.1676,
+      "cv_roc_auc_mean": 0.5008,
+      "cv_roc_auc_std": 0.0058,
+      "cv_pr_auc_mean": 0.2118,
+      "train_time_s": 0.6907,
+      "inference_latency_ms": 0.009,
+      "model_size_mb": 0.1946
+    },
+    {
+      "model": "XGBClassifier",
+      "is_baseline": false,
+      "accuracy": 0.6045,
+      "precision_delayed": 0.2154,
+      "recall_delayed": 0.3299,
+      "f1_delayed": 0.2606,
+      "f1": 0.6309,
+      "roc_auc": 0.5032,
+      "pr_auc": 0.2159,
+      "brier_score": 0.2349,
+      "cv_roc_auc_mean": 0.5033,
+      "cv_roc_auc_std": 0.0052,
+      "cv_pr_auc_mean": 0.2151,
+      "train_time_s": 0.1772,
       "inference_latency_ms": 0.01,
-      "model_size_mb": 0.2871
+      "model_size_mb": 0.3791
     }
   ],
   "regression_results": [
     {
-      "model": "Ridge",
-      "mae": 19.03,
-      "rmse": 23.98,
-      "r2": -0.0009,
-      "train_time_s": 0.0497,
-      "inference_latency_ms": 0.01,
+      "model": "DummyRegressor",
+      "is_baseline": true,
+      "mae": 19.02,
+      "rmse": 23.97,
+      "r2": -0.0002,
+      "cv_r2_mean": -0.0002,
+      "cv_r2_std": 0.0001,
+      "cv_mae_mean": 18.89,
+      "cv_rmse_mean": 23.85,
+      "train_time_s": 0.0418,
+      "inference_latency_ms": 0.007,
       "model_size_mb": 0.0055
     },
     {
+      "model": "Ridge",
+      "is_baseline": false,
+      "mae": 19.03,
+      "rmse": 23.98,
+      "r2": -0.0008,
+      "cv_r2_mean": -0.0035,
+      "cv_r2_std": 0.0019,
+      "cv_mae_mean": 18.92,
+      "cv_rmse_mean": 23.89,
+      "train_time_s": 0.056,
+      "inference_latency_ms": 0.007,
+      "model_size_mb": 0.0063
+    },
+    {
       "model": "RandomForestRegressor",
-      "mae": 19.04,
-      "rmse": 24.0,
-      "r2": -0.0026,
-      "train_time_s": 0.9463,
-      "inference_latency_ms": 0.06,
-      "model_size_mb": 12.4427
+      "is_baseline": false,
+      "mae": 19.09,
+      "rmse": 24.04,
+      "r2": -0.0062,
+      "cv_r2_mean": -0.0064,
+      "cv_r2_std": 0.0023,
+      "cv_mae_mean": 18.96,
+      "cv_rmse_mean": 23.92,
+      "train_time_s": 0.998,
+      "inference_latency_ms": 0.062,
+      "model_size_mb": 14.523
     },
     {
       "model": "HistGradientBoostingRegressor",
-      "mae": 19.06,
-      "rmse": 24.03,
-      "r2": -0.0052,
-      "train_time_s": 0.1296,
-      "inference_latency_ms": 0.01,
-      "model_size_mb": 0.0873
+      "is_baseline": false,
+      "mae": 19.04,
+      "rmse": 24.0,
+      "r2": -0.0033,
+      "cv_r2_mean": -0.0023,
+      "cv_r2_std": 0.0016,
+      "cv_mae_mean": 18.91,
+      "cv_rmse_mean": 23.88,
+      "train_time_s": 0.1805,
+      "inference_latency_ms": 0.009,
+      "model_size_mb": 0.058
     },
     {
       "model": "XGBRegressor",
-      "mae": 19.56,
-      "rmse": 24.76,
-      "r2": -0.0675,
-      "train_time_s": 0.1346,
+      "is_baseline": false,
+      "mae": 19.67,
+      "rmse": 24.94,
+      "r2": -0.0825,
+      "cv_r2_mean": -0.0815,
+      "cv_r2_std": 0.0052,
+      "cv_mae_mean": 19.56,
+      "cv_rmse_mean": 24.8,
+      "train_time_s": 0.1553,
       "inference_latency_ms": 0.01,
-      "model_size_mb": 0.421
+      "model_size_mb": 0.4313
     }
   ],
   "best_classifier": {
-    "model": "MLPClassifier",
-    "roc_auc": 0.5168,
-    "f1": 0.6803,
-    "accuracy": 0.6862,
-    "model_size_mb": 0.2871
+    "model": "RandomForestClassifier",
+    "roc_auc": 0.5103,
+    "cv_roc_auc_mean": 0.5155,
+    "cv_roc_auc_std": 0.0007,
+    "pr_auc": 0.2241,
+    "f1_delayed": 0.2607,
+    "f1": 0.6399,
+    "accuracy": 0.6169,
+    "brier_score": 0.2403,
+    "model_size_mb": 14.4681
   },
   "best_regressor": {
-    "model": "Ridge",
-    "rmse": 23.98,
-    "mae": 19.03,
-    "r2": -0.0009,
-    "model_size_mb": 0.0055
+    "model": "HistGradientBoostingRegressor",
+    "rmse": 24.0,
+    "mae": 19.04,
+    "r2": -0.0033,
+    "cv_rmse_mean": 23.88,
+    "cv_mae_mean": 18.91,
+    "cv_r2_mean": -0.0023,
+    "model_size_mb": 0.058
   },
   "confusion_matrix": [
     [
-      3593,
-      821
+      3074,
+      1340
     ],
     [
-      935,
-      247
+      804,
+      378
     ]
   ],
-  "top_10_feature_importances": [],
-  "selection_reason": "Best classifier: MLPClassifier with ROC-AUC=0.5168 and F1=0.6803, model size 0.2871MB < 25MB",
-  "rejected_reasons": {
-    "LogisticRegression": [],
-    "DecisionTreeClassifier": [],
-    "RandomForestClassifier": [],
-    "ExtraTreesClassifier": [],
-    "HistGradientBoostingClassifier": [],
-    "XGBClassifier": [],
-    "MLPClassifier": [],
-    "Ridge": [],
-    "RandomForestRegressor": [],
-    "HistGradientBoostingRegressor": [],
-    "XGBRegressor": []
+  "threshold_analysis": [
+    {
+      "threshold": 0.2,
+      "predicted_positive_count": 5596,
+      "predicted_positive_pct": 100.0,
+      "precision_delayed": 0.2112,
+      "recall_delayed": 1.0,
+      "f1_delayed": 0.3488
+    },
+    {
+      "threshold": 0.3,
+      "predicted_positive_count": 5583,
+      "predicted_positive_pct": 99.77,
+      "precision_delayed": 0.2115,
+      "recall_delayed": 0.9992,
+      "f1_delayed": 0.3492
+    },
+    {
+      "threshold": 0.5,
+      "predicted_positive_count": 1718,
+      "predicted_positive_pct": 30.7,
+      "precision_delayed": 0.22,
+      "recall_delayed": 0.3198,
+      "f1_delayed": 0.2607
+    },
+    {
+      "threshold": 0.75,
+      "predicted_positive_count": 0,
+      "predicted_positive_pct": 0.0,
+      "precision_delayed": 0.0,
+      "recall_delayed": 0.0,
+      "f1_delayed": 0.0
+    }
+  ],
+  "regression_residual_summary": {
+    "mean_error_hrs": -0.31,
+    "std_error_hrs": 24.0,
+    "median_abs_error_hrs": 17.12,
+    "p90_abs_error_hrs": 32.03
   },
+  "top_10_feature_importances": [
+    {
+      "feature": "vehicle_age_days",
+      "importance": 0.00863
+    },
+    {
+      "feature": "vehicle_model",
+      "importance": 0.00728
+    },
+    {
+      "feature": "vehicle_status",
+      "importance": 0.00712
+    },
+    {
+      "feature": "order_month",
+      "importance": 0.00474
+    },
+    {
+      "feature": "experience_years",
+      "importance": 0.00471
+    },
+    {
+      "feature": "hub_capacity",
+      "importance": 0.00424
+    },
+    {
+      "feature": "performance_rating",
+      "importance": 0.00256
+    },
+    {
+      "feature": "hub_name",
+      "importance": 0.00204
+    },
+    {
+      "feature": "alert",
+      "importance": 0.00133
+    },
+    {
+      "feature": "employment_type",
+      "importance": -0.00055
+    }
+  ],
+  "selection_reason": "Classifier selected by highest 5-fold CV ROC-AUC (RandomForestClassifier: CV ROC-AUC=0.5155 \u00b1 0.0007, CV PR-AUC=0.2217, size=14.4681 MB). Regressor selected by lowest 5-fold CV RMSE (HistGradientBoostingRegressor: CV RMSE=23.88 hrs, CV R2=-0.0023, size=0.058 MB). Note: Pre-dispatch signal in this synthetic dataset is near chance (ROC-AUC ~0.50-0.52, R2 <= 0); models are retained as a zero-leakage baseline pending real-time traffic/weather telemetry.",
+  "rejected_reasons": {
+    "DummyClassifier": [
+      "Baseline reference only (majority-class predictor)"
+    ],
+    "LogisticRegression": [
+      "Lower 5-fold CV ROC-AUC (0.492 vs 0.5155)"
+    ],
+    "DecisionTreeClassifier": [
+      "Lower 5-fold CV ROC-AUC (0.5063 vs 0.5155)"
+    ],
+    "RandomForestClassifier": [],
+    "ExtraTreesClassifier": [
+      "Lower 5-fold CV ROC-AUC (0.5148 vs 0.5155)"
+    ],
+    "HistGradientBoostingClassifier": [
+      "Lower 5-fold CV ROC-AUC (0.5072 vs 0.5155)"
+    ],
+    "MLPClassifier": [
+      "Lower 5-fold CV ROC-AUC (0.5008 vs 0.5155)"
+    ],
+    "XGBClassifier": [
+      "Lower 5-fold CV ROC-AUC (0.5033 vs 0.5155)"
+    ],
+    "DummyRegressor": [
+      "Baseline reference only (constant sample mean predictor)"
+    ],
+    "Ridge": [
+      "Higher/equal 5-fold CV RMSE (23.89 vs 23.88)"
+    ],
+    "RandomForestRegressor": [
+      "Higher/equal 5-fold CV RMSE (23.92 vs 23.88)",
+      "Larger artifact footprint (14.523 MB)"
+    ],
+    "HistGradientBoostingRegressor": [],
+    "XGBRegressor": [
+      "Higher/equal 5-fold CV RMSE (24.8 vs 23.88)"
+    ]
+  },
+  "feature_audit": [
+    {
+      "feature": "hub_name",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "hub_capacity",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "vehicle_type",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "vehicle_model",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "vehicle_status",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Medium (static snapshot)",
+      "decision": "Included with snapshot caveat"
+    },
+    {
+      "feature": "breakdown_maintenance_count",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Medium (cumulative snapshot)",
+      "decision": "Included with snapshot caveat"
+    },
+    {
+      "feature": "alert",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Medium (static snapshot)",
+      "decision": "Included with snapshot caveat"
+    },
+    {
+      "feature": "driver_id",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "employment_type",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "experience_years",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Medium (static snapshot)",
+      "decision": "Included with snapshot caveat"
+    },
+    {
+      "feature": "performance_rating",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Medium (static snapshot)",
+      "decision": "Included with snapshot caveat"
+    },
+    {
+      "feature": "hub_processing_time_hours",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Medium (only valid post-sortation / pre-departure)",
+      "decision": "Included (dispatch-gate boundary)"
+    },
+    {
+      "feature": "order_month",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "order_dayofweek",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "is_weekend",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low",
+      "decision": "Included"
+    },
+    {
+      "feature": "vehicle_age_days",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low (clipped >= 0)",
+      "decision": "Included"
+    },
+    {
+      "feature": "driver_tenure_days",
+      "available_pre_dispatch": true,
+      "leakage_risk": "Low (clipped >= 0)",
+      "decision": "Included"
+    }
+  ],
   "allowed_classification_features": [
     "hub_name",
     "hub_capacity",
@@ -209,6 +536,13 @@
     "is_on_time",
     "order_status",
     "customer_satisfaction_score",
-    "is_delayed"
+    "is_delayed",
+    "delivery_time_hours"
+  ],
+  "scientific_limitations": [
+    "Pre-dispatch CV ROC-AUC (~0.50-0.52) is near random chance (0.50) and PR-AUC (~0.21-0.22) is near the 0.2112 base rate.",
+    "Regression CV R2 is <= 0 across all tested models, performing no better than predicting the constant historical mean (35.78 hrs).",
+    "Synthetic benchmark labels (is_delayed and delivery_time_hours) exhibit minimal dependence on static dispatch metadata.",
+    "Because predicted delay probabilities cluster near the 21.1% base rate, the >75% Red Alert threshold rarely triggers automatically on organic records."
   ]
 }
