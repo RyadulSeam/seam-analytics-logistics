@@ -29,6 +29,7 @@ import { ShimmerLiquidBar } from '../components/ShimmerLiquidBar'
 import { BlurredModal } from '../components/BlurredModal'
 import { ChartCard3D } from '../components/ChartCard3D'
 import { ExecutiveTooltip } from '../components/ExecutiveTooltip'
+import { Bar3DHorizontal, Bar3DVertical, ChartGlowDefs, Pie3DRing } from '../components/Charts3D'
 import { useTheme } from '../lib/useTheme'
 
 export default function Overview() {
@@ -89,8 +90,8 @@ export default function Overview() {
   }))
   const alertVehicles = (data.fleet_vehicles || []).filter((v) => v.alert === 1)
   const chartColors = theme === 'dark'
-    ? { primary: '#38BDF8', secondary: '#0EA5E9' }
-    : { primary: '#0D9488', secondary: '#0284C7' }
+    ? { primary: '#38BDF8', secondary: '#818CF8', end: '#6366F1' }
+    : { primary: '#0284C7', secondary: '#0EA5E9', end: '#4F46E5' }
   const hubChartData = hubs.map((hub) => ({
     hub: hub.hub.replace(' Hub', ''),
     delay_pct: Number((hub.delay_rate * 100).toFixed(2)),
@@ -320,9 +321,9 @@ Prioritize hubs with both elevated delay rates and material order volume to maxi
                   valueSuffix="%"
                   describe={({ point, value }) => `${value}% delay across ${Number(point.orders || 0).toLocaleString('en-US')} orders. ${value >= 22 ? 'High-risk outlier.' : value >= 20.5 ? 'Above the watch threshold.' : 'Below the watch threshold.'}`}
                 />
-                <Bar dataKey="delay_pct" name="Delay %" radius={[6, 6, 0, 0]}>
+                <Bar dataKey="delay_pct" name="Delay %" shape={<Bar3DVertical />}>
                   {hubChartData.map((entry) => (
-                    <Cell key={entry.hub} fill={entry.delay_pct >= 22 ? '#F43F5E' : chartColors.primary} />
+                    <Cell key={entry.hub} fill={chartColors.primary} />
                   ))}
                 </Bar>
               </BarChart>
@@ -375,9 +376,10 @@ Compare trend inflections with operational changes and hub-level performance bef
                 <defs>
                   <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={chartColors.primary} stopOpacity={0.35} />
-                    <stop offset="95%" stopColor={chartColors.primary} stopOpacity={0} />
+                    <stop offset="95%" stopColor={chartColors.end} stopOpacity={0} />
                   </linearGradient>
                 </defs>
+                <ChartGlowDefs id="overview-trend-glow" />
                 <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
                 <XAxis dataKey="month" tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
                 <YAxis tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} domain={[15, 26]} />
@@ -396,6 +398,7 @@ Compare trend inflections with operational changes and hub-level performance bef
                   stroke={chartColors.primary}
                   strokeWidth={2}
                   fill="url(#trendGrad)"
+                  filter="url(#overview-trend-glow)"
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -437,7 +440,7 @@ Validate controllability and address the highest-volume reason first, then monit
                   showShare
                   describe={({ category, value }) => `${value.toLocaleString('en-US')} delayed orders attributed to ${category}.`}
                 />
-                <Bar dataKey="count" name="Delayed Orders" fill={chartColors.secondary} radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" name="Delayed Orders" fill={chartColors.secondary} shape={<Bar3DHorizontal />} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -464,9 +467,10 @@ Confirm maintenance estimates and protect dispatch capacity by reserving replace
                   innerRadius={55}
                   outerRadius={78}
                   paddingAngle={4}
+                  shape={<Pie3DRing />}
                 >
                   <Cell fill="#10B981" />
-                  <Cell fill="#F43F5E" />
+                  <Cell fill="#F59E0B" />
                 </Pie>
                 <ExecutiveTooltip
                   chartData={fleetReadinessData}

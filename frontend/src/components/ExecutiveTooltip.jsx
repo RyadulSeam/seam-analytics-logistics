@@ -52,7 +52,7 @@ function TooltipPanel({
   const category = point[categoryKey] ?? point.name ?? label ?? payload[0].name ?? 'Data point'
 
   return (
-    <div className="min-w-44 rounded-xl border border-teal-500/30 bg-white/95 px-3.5 py-3 text-slate-900 shadow-xl shadow-black/20 backdrop-blur-md dark:border-sky-400/30 dark:bg-[#0E1526]/95 dark:text-slate-100">
+    <div className="min-w-44 rounded-xl border border-slate-200/90 bg-white/95 px-3.5 py-3 text-slate-900 shadow-xl shadow-black/20 backdrop-blur-md dark:border-sky-400/25 dark:bg-[#10192E]/90 dark:text-slate-100 dark:shadow-2xl">
       <p className="mb-2 border-b border-current/10 pb-2 text-sm font-bold">{category}</p>
       {payload.map((entry, index) => {
         const value = Number(entry.value)
@@ -96,7 +96,7 @@ export function ExecutiveTooltip({
 
   return (
     <Tooltip
-      cursor={{ fill: isDark ? 'rgba(56, 189, 248, 0.08)' : 'rgba(2, 132, 199, 0.08)' }}
+      cursor={{ fill: isDark ? 'rgba(56,189,248,0.07)' : 'rgba(2,132,199,0.06)' }}
       content={
         <TooltipPanel
           chartData={chartData}

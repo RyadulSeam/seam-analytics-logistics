@@ -15,6 +15,7 @@ import { GlowCard } from '../components/GlowCard'
 import { BlurredModal } from '../components/BlurredModal'
 import { ChartCard3D } from '../components/ChartCard3D'
 import { ExecutiveTooltip } from '../components/ExecutiveTooltip'
+import { Bar3DVertical } from '../components/Charts3D'
 import { ENDPOINTS, api } from '../lib/api'
 import { useTheme } from '../lib/useTheme'
 
@@ -66,7 +67,7 @@ export default function ModelBenchmark() {
   const thresholds = benchmark.threshold_analysis || []
   const topFeatures = benchmark.top_10_feature_importances || []
   const limitations = benchmark.scientific_limitations || []
-  const chartColor = theme === 'dark' ? '#38BDF8' : '#0D9488'
+  const chartColor = theme === 'dark' ? '#38BDF8' : '#0284C7'
 
   return (
     <motion.div
@@ -222,7 +223,7 @@ Treat small differences near the random reference cautiously and prioritize stab
                   tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }}
                 />
                 <YAxis domain={[0.45, 0.55]} tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} />
-                <ReferenceLine y={0.5} stroke="#f59e0b" strokeDasharray="4 4" />
+                <ReferenceLine y={0.5} stroke={theme === 'dark' ? '#6366F1' : '#4F46E5'} strokeDasharray="4 4" />
                 <ExecutiveTooltip
                   chartData={clsResults}
                   categoryKey="model"
@@ -230,7 +231,7 @@ Treat small differences near the random reference cautiously and prioritize stab
                   metricLabel="5-fold CV ROC-AUC"
                   describe={({ point, value }) => `${point.model === bestCls.model ? 'Selected winner. ' : ''}${value >= 0.5 ? 'Above' : 'Below'} the 0.50 random-ranking reference.`}
                 />
-                <Bar dataKey="cv_roc_auc_mean" name="CV ROC-AUC" radius={[5, 5, 0, 0]}>
+                <Bar dataKey="cv_roc_auc_mean" name="CV ROC-AUC" shape={<Bar3DVertical />}>
                   {clsResults.map((entry) => (
                     <Cell key={entry.model} fill={entry.model === bestCls.model ? '#10B981' : chartColor} />
                   ))}
@@ -273,7 +274,7 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
                   valueSuffix=" hrs"
                   describe={({ point, value, data }) => `${point.model === bestReg.model ? 'Selected model. ' : ''}${value === Math.min(...data.map((item) => Number(item.cv_rmse_mean))) ? 'Lowest' : 'Compared'} mean cross-validation error.`}
                 />
-                <Bar dataKey="cv_rmse_mean" name="CV RMSE (hrs)" radius={[5, 5, 0, 0]}>
+                <Bar dataKey="cv_rmse_mean" name="CV RMSE (hrs)" shape={<Bar3DVertical />}>
                   {regResults.map((entry) => (
                     <Cell key={entry.model} fill={entry.model === bestReg.model ? '#10B981' : chartColor} />
                   ))}

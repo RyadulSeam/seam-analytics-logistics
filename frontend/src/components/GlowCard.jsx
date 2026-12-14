@@ -33,8 +33,8 @@ export function GlowCard({
   return (
     <>
       <motion.div
-        whileHover={{ y: -4, scale: 1.01 }}
-        whileTap={{ scale: 0.985 }}
+        whileHover={{ y: -6 }}
+        whileTap={{ y: 1, scale: 0.99 }}
         transition={{ type: 'spring', stiffness: 400, damping: 22 }}
         onClick={openFromCard}
         onKeyDown={(event) => {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import {
   BarChart,
   Bar,
@@ -20,6 +20,7 @@ import { ENDPOINTS, api } from '../lib/api'
 import { ChartCard3D } from '../components/ChartCard3D'
 import { GlowCard } from '../components/GlowCard'
 import { ExecutiveTooltip } from '../components/ExecutiveTooltip'
+import { Bar3DVertical, ChartGlowDefs, Pie3DRing } from '../components/Charts3D'
 import { useTheme } from '../lib/useTheme'
 
 const STARTER_QUESTIONS = [
@@ -143,13 +144,14 @@ function FormattedMarkdown({ content }) {
 
 function DynamicChart({ chartSpec, analysis = '', recommendations = [] }) {
   const { theme } = useTheme()
+  const chartId = useId().replace(/:/g, '')
   if (!chartSpec?.has_chart || !Array.isArray(chartSpec.data) || chartSpec.data.length === 0) {
     return null
   }
   const { chart_type, title, x_key, y_key, data } = chartSpec
   const palette = theme === 'dark'
-    ? ['#38BDF8', '#0EA5E9', '#6366F1']
-    : ['#0D9488', '#0284C7', '#4F46E5']
+    ? ['#38BDF8', '#818CF8', '#6366F1']
+    : ['#0284C7', '#0EA5E9', '#4F46E5']
   const leadingPoint = [...data].sort((a, b) => Number(b[y_key]) - Number(a[y_key]))[0]
   const dataSummary = data.slice(0, 8).map((row) => `- **${row[x_key]}:** ${row[y_key]}`).join('\n')
   const describePoint = ({ category, value, data: chartData }) => {
@@ -181,23 +183,25 @@ ${recommendations.length ? recommendations.map((recommendation) => `- ${recommen
         <ResponsiveContainer width="100%" height="100%">
           {chart_type === 'line' ? (
             <LineChart data={data}>
+              <ChartGlowDefs id={`${chartId}-line-glow`} />
               <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
               <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <ExecutiveTooltip chartData={data} categoryKey={x_key} dataKey={y_key} metricLabel={y_key} describe={describePoint} />
-              <Line type="monotone" dataKey={y_key} stroke={palette[0]} strokeWidth={2.5} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey={y_key} stroke={palette[0]} strokeWidth={2.5} dot={{ r: 3 }} filter={`url(#${chartId}-line-glow)`} />
             </LineChart>
           ) : chart_type === 'area' ? (
             <AreaChart data={data}>
+              <ChartGlowDefs id={`${chartId}-area-glow`} />
               <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
               <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <ExecutiveTooltip chartData={data} categoryKey={x_key} dataKey={y_key} metricLabel={y_key} describe={describePoint} />
-              <Area type="monotone" dataKey={y_key} stroke={palette[2]} fill={palette[2]} fillOpacity={0.25} />
+              <Area type="monotone" dataKey={y_key} stroke={palette[0]} fill={palette[2]} fillOpacity={0.25} filter={`url(#${chartId}-area-glow)`} />
             </AreaChart>
           ) : chart_type === 'pie' ? (
             <PieChart>
-              <Pie data={data} dataKey={y_key} nameKey={x_key} outerRadius={80} label>
+              <Pie data={data} dataKey={y_key} nameKey={x_key} outerRadius={80} label shape={<Pie3DRing />}>
                 {data.map((_, idx) => (
                   <Cell key={idx} fill={palette[idx % palette.length]} />
                 ))}
@@ -217,7 +221,7 @@ ${recommendations.length ? recommendations.map((recommendation) => `- ${recommen
               <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <ExecutiveTooltip chartData={data} categoryKey={x_key} dataKey={y_key} metricLabel={y_key} describe={describePoint} />
-              <Bar dataKey={y_key} fill={palette[0]} radius={[5, 5, 0, 0]} />
+              <Bar dataKey={y_key} fill={palette[0]} shape={<Bar3DVertical />} />
             </BarChart>
           )}
         </ResponsiveContainer>
