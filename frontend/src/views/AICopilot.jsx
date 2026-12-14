@@ -11,7 +11,6 @@ import {
   Cell,
   XAxis,
   YAxis,
-  Tooltip,
   CartesianGrid,
   ResponsiveContainer,
 } from 'recharts'
@@ -20,8 +19,8 @@ import { motion } from 'framer-motion'
 import { ENDPOINTS, api } from '../lib/api'
 import { ChartCard3D } from '../components/ChartCard3D'
 import { GlowCard } from '../components/GlowCard'
-
-const CHART_COLORS = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#dc2626', '#3b82f6']
+import { ExecutiveTooltip } from '../components/ExecutiveTooltip'
+import { useTheme } from '../lib/useTheme'
 
 const STARTER_QUESTIONS = [
   'Which hub has the highest delay rate? Show a chart.',
@@ -143,17 +142,24 @@ function FormattedMarkdown({ content }) {
 }
 
 function DynamicChart({ chartSpec, analysis = '', recommendations = [] }) {
+  const { theme } = useTheme()
   if (!chartSpec?.has_chart || !Array.isArray(chartSpec.data) || chartSpec.data.length === 0) {
     return null
   }
   const { chart_type, title, x_key, y_key, data } = chartSpec
+  const palette = theme === 'dark'
+    ? ['#38BDF8', '#0EA5E9', '#6366F1']
+    : ['#0D9488', '#0284C7', '#4F46E5']
   const leadingPoint = [...data].sort((a, b) => Number(b[y_key]) - Number(a[y_key]))[0]
   const dataSummary = data.slice(0, 8).map((row) => `- **${row[x_key]}:** ${row[y_key]}`).join('\n')
+  const describePoint = ({ category, value, data: chartData }) => {
+    const highest = Math.max(...chartData.map((row) => Number(row[y_key])).filter(Number.isFinite))
+    return `${category} records ${value}; ${value === highest ? 'this is the highest displayed value.' : 'compare with the highest displayed value.'}`
+  }
 
   return (
     <ChartCard3D
       title={title || 'AI-Generated Chart'}
-      actionLabel="Expand Chart & Analysis"
       insight={leadingPoint ? `${leadingPoint[x_key]} leads at ${leadingPoint[y_key]}.` : 'Chart generated from the current AI analysis.'}
       deepDiveMarkdown={`## AI-generated chart analysis
 ${analysis || 'No narrative analysis was returned with this chart.'}
@@ -178,37 +184,40 @@ ${recommendations.length ? recommendations.map((recommendation) => `- ${recommen
               <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
               <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
-              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
-              <Line type="monotone" dataKey={y_key} stroke="#06b6d4" strokeWidth={2.5} dot={{ r: 3 }} />
+              <ExecutiveTooltip chartData={data} categoryKey={x_key} dataKey={y_key} metricLabel={y_key} describe={describePoint} />
+              <Line type="monotone" dataKey={y_key} stroke={palette[0]} strokeWidth={2.5} dot={{ r: 3 }} />
             </LineChart>
           ) : chart_type === 'area' ? (
             <AreaChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
               <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
-              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
-              <Area type="monotone" dataKey={y_key} stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.25} />
+              <ExecutiveTooltip chartData={data} categoryKey={x_key} dataKey={y_key} metricLabel={y_key} describe={describePoint} />
+              <Area type="monotone" dataKey={y_key} stroke={palette[2]} fill={palette[2]} fillOpacity={0.25} />
             </AreaChart>
           ) : chart_type === 'pie' ? (
             <PieChart>
               <Pie data={data} dataKey={y_key} nameKey={x_key} outerRadius={80} label>
                 {data.map((_, idx) => (
-                  <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                  <Cell key={idx} fill={palette[idx % palette.length]} />
                 ))}
               </Pie>
-              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
+              <ExecutiveTooltip
+                chartData={data}
+                categoryKey={x_key}
+                dataKey={y_key}
+                metricLabel={y_key}
+                showShare
+                describe={describePoint}
+              />
             </PieChart>
           ) : (
             <BarChart data={data}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
               <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
-              <Tooltip contentStyle={{ backgroundColor: 'rgb(var(--card))', borderColor: 'rgb(var(--border))' }} />
-              <Bar dataKey={y_key} radius={[5, 5, 0, 0]}>
-                {data.map((_, idx) => (
-                  <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
-                ))}
-              </Bar>
+              <ExecutiveTooltip chartData={data} categoryKey={x_key} dataKey={y_key} metricLabel={y_key} describe={describePoint} />
+              <Bar dataKey={y_key} fill={palette[0]} radius={[5, 5, 0, 0]} />
             </BarChart>
           )}
         </ResponsiveContainer>

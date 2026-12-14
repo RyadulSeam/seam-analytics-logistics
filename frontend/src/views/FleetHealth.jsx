@@ -76,27 +76,47 @@ export default function FleetHealth() {
       </div>
 
       {/* Gauges Row */}
-      <GlowCard
-        glow="cyan"
-        hoverInsight={`${summary.active_vehicles} of ${totalVehicles} vehicles active; ${summary.alert_vehicles} flagged.`}
-        deepDiveTitle="Fleet Availability — Executive Deep-Dive"
-        deepDiveMarkdown={`## Fleet and network status
-> KPI: **${summary.active_vehicles} of ${totalVehicles} vehicles active**; **${summary.alert_vehicles} maintenance alerts**.
-
-### Service context
-- Active fleet share: **${formatPercent(activePct, 1)}**
-- Alert share: **${formatPercent(alertPct, 1)}**
-- Network on-time SLA: **${formatPercent((summary.on_time_rate || 0) * 100, 2)}**
-- Hubs reporting: **${summary.total_hubs}**
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <GlowCard
+          glow="emerald"
+          hoverInsight={`${formatPercent(activePct, 1)} of the fleet is active.`}
+          deepDiveTitle="Fleet Active Share — Deep-Dive"
+          deepDiveMarkdown={`## Fleet availability
+> KPI: **${summary.active_vehicles} of ${totalVehicles} vehicles active** (${formatPercent(activePct, 1)}).
 
 ### Operational recommendation
-Protect available dispatch capacity by reviewing alert vehicles against upcoming route demand.`}
-        className="grid grid-cols-1 md:grid-cols-3 gap-6"
-      >
-        <GlowRingGauge value={activePct} label="Fleet Active Share" sublabel={`${summary.active_vehicles}/${totalVehicles}`} color="emerald" />
-        <GlowRingGauge value={(summary.on_time_rate || 0) * 100} label="Network On-Time SLA" sublabel="27,979 orders" color="cyan" />
-        <GlowRingGauge value={alertPct} label="Maintenance Alerts" sublabel={`${summary.alert_vehicles} units`} color="crimson" />
-      </GlowCard>
+Protect available dispatch capacity by reviewing active assets against upcoming route demand.`}
+          className="flex min-h-[220px] flex-col items-center justify-center"
+        >
+          <GlowRingGauge size={120} value={activePct} label="Fleet Active Share" sublabel={`${summary.active_vehicles}/${totalVehicles}`} color="emerald" />
+        </GlowCard>
+        <GlowCard
+          glow="cyan"
+          hoverInsight={`Network on-time performance is ${formatPercent((summary.on_time_rate || 0) * 100, 2)}.`}
+          deepDiveTitle="Network On-Time SLA — Deep-Dive"
+          deepDiveMarkdown={`## Network service level
+> KPI: **${formatPercent((summary.on_time_rate || 0) * 100, 2)} on-time**.
+
+### Operational recommendation
+Compare hub-level delay rates and order volumes to prioritize service recovery.`}
+          className="flex min-h-[220px] flex-col items-center justify-center"
+        >
+          <GlowRingGauge size={120} value={(summary.on_time_rate || 0) * 100} label="Network On-Time SLA" sublabel="27,979 orders" color="cyan" />
+        </GlowCard>
+        <GlowCard
+          glow="crimson"
+          hoverInsight={`${summary.alert_vehicles} vehicles are flagged for maintenance.`}
+          deepDiveTitle="Maintenance Alerts — Deep-Dive"
+          deepDiveMarkdown={`## Fleet maintenance exposure
+> KPI: **${summary.alert_vehicles} vehicles** flagged across **${totalVehicles} total vehicles** (${formatPercent(alertPct, 1)}).
+
+### Operational recommendation
+Validate maintenance status and dispatch assignments for each flagged vehicle.`}
+          className="flex min-h-[220px] flex-col items-center justify-center"
+        >
+          <GlowRingGauge size={120} value={alertPct} label="Maintenance Alerts" sublabel={`${summary.alert_vehicles} units`} color="crimson" />
+        </GlowCard>
+      </div>
 
       {/* Hub Cards */}
       <div>

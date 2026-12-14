@@ -10,7 +10,6 @@ import {
   Cell,
   AreaChart,
   Area,
-  Tooltip,
   CartesianGrid,
 } from 'recharts'
 import {
@@ -29,10 +28,11 @@ import { GlowRingGauge } from '../components/GlowRingGauge'
 import { ShimmerLiquidBar } from '../components/ShimmerLiquidBar'
 import { BlurredModal } from '../components/BlurredModal'
 import { ChartCard3D } from '../components/ChartCard3D'
-
-const HUB_COLORS = ['#dc2626', '#f59e0b', '#8b5cf6', '#06b6d4', '#3b82f6', '#10b981']
+import { ExecutiveTooltip } from '../components/ExecutiveTooltip'
+import { useTheme } from '../lib/useTheme'
 
 export default function Overview() {
+  const { theme } = useTheme()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -88,6 +88,18 @@ export default function Overview() {
     delay_pct: Number((m.delay_rate * 100).toFixed(2)),
   }))
   const alertVehicles = (data.fleet_vehicles || []).filter((v) => v.alert === 1)
+  const chartColors = theme === 'dark'
+    ? { primary: '#38BDF8', secondary: '#0EA5E9' }
+    : { primary: '#0D9488', secondary: '#0284C7' }
+  const hubChartData = hubs.map((hub) => ({
+    hub: hub.hub.replace(' Hub', ''),
+    delay_pct: Number((hub.delay_rate * 100).toFixed(2)),
+    orders: hub.orders,
+  }))
+  const fleetReadinessData = [
+    { name: 'Active', value: data.active_vehicles || 0 },
+    { name: 'Maintenance', value: data.maintenance_vehicles || 0 },
+  ]
 
   return (
     <motion.div
@@ -294,27 +306,23 @@ Prioritize hubs with both elevated delay rates and material order volume to maxi
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
-                data={hubs.map((h) => ({
-                  hub: h.hub.replace(' Hub', ''),
-                  delay_pct: Number((h.delay_rate * 100).toFixed(2)),
-                  orders: h.orders,
-                }))}
+                data={hubChartData}
                 margin={{ top: 10, right: 16, bottom: 20, left: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
                 <XAxis dataKey="hub" tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} />
                 <YAxis tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} domain={[0, 26]} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgb(var(--card))',
-                    borderColor: 'rgb(var(--border))',
-                    borderRadius: '0.75rem',
-                    color: 'rgb(var(--foreground))',
-                  }}
+                <ExecutiveTooltip
+                  chartData={hubChartData}
+                  categoryKey="hub"
+                  dataKey="delay_pct"
+                  metricLabel="Delay rate"
+                  valueSuffix="%"
+                  describe={({ point, value }) => `${value}% delay across ${Number(point.orders || 0).toLocaleString('en-US')} orders. ${value >= 22 ? 'High-risk outlier.' : value >= 20.5 ? 'Above the watch threshold.' : 'Below the watch threshold.'}`}
                 />
                 <Bar dataKey="delay_pct" name="Delay %" radius={[6, 6, 0, 0]}>
-                  {hubs.map((entry, idx) => (
-                    <Cell key={entry.hub} fill={HUB_COLORS[idx % HUB_COLORS.length]} />
+                  {hubChartData.map((entry) => (
+                    <Cell key={entry.hub} fill={entry.delay_pct >= 22 ? '#F43F5E' : chartColors.primary} />
                   ))}
                 </Bar>
               </BarChart>
@@ -366,25 +374,26 @@ Compare trend inflections with operational changes and hub-level performance bef
               <AreaChart data={monthly} margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
                 <defs>
                   <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
+                    <stop offset="5%" stopColor={chartColors.primary} stopOpacity={0.35} />
+                    <stop offset="95%" stopColor={chartColors.primary} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
                 <XAxis dataKey="month" tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
                 <YAxis tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} domain={[15, 26]} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgb(var(--card))',
-                    borderColor: 'rgb(var(--border))',
-                    borderRadius: '0.75rem',
-                  }}
+                <ExecutiveTooltip
+                  chartData={monthly}
+                  categoryKey="month"
+                  dataKey="delay_pct"
+                  metricLabel="Delay rate"
+                  valueSuffix="%"
+                  describe={({ category, value }) => `${category} recorded a ${value}% delay rate; ${value >= 22 ? 'above the high-risk threshold.' : value >= 20.5 ? 'above the watch threshold.' : 'below the watch threshold.'}`}
                 />
                 <Area
                   type="monotone"
                   dataKey="delay_pct"
                   name="Delay %"
-                  stroke="#06b6d4"
+                  stroke={chartColors.primary}
                   strokeWidth={2}
                   fill="url(#trendGrad)"
                 />
@@ -420,14 +429,15 @@ Validate controllability and address the highest-volume reason first, then monit
                   width={130}
                   tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgb(var(--card))',
-                    borderColor: 'rgb(var(--border))',
-                    borderRadius: '0.75rem',
-                  }}
+                <ExecutiveTooltip
+                  chartData={reasons}
+                  categoryKey="reason"
+                  dataKey="count"
+                  metricLabel="Delayed orders"
+                  showShare
+                  describe={({ category, value }) => `${value.toLocaleString('en-US')} delayed orders attributed to ${category}.`}
                 />
-                <Bar dataKey="count" name="Delayed Orders" fill="#8b5cf6" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="count" name="Delayed Orders" fill={chartColors.secondary} radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -449,24 +459,22 @@ Confirm maintenance estimates and protect dispatch capacity by reserving replace
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={[
-                    { name: 'Active', value: data.active_vehicles || 0 },
-                    { name: 'Maintenance', value: data.maintenance_vehicles || 0 },
-                  ]}
+                  data={fleetReadinessData}
                   dataKey="value"
                   innerRadius={55}
                   outerRadius={78}
                   paddingAngle={4}
                 >
-                  <Cell fill="#10b981" />
-                  <Cell fill="#dc2626" />
+                  <Cell fill="#10B981" />
+                  <Cell fill="#F43F5E" />
                 </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgb(var(--card))',
-                    borderColor: 'rgb(var(--border))',
-                    borderRadius: '0.75rem',
-                  }}
+                <ExecutiveTooltip
+                  chartData={fleetReadinessData}
+                  categoryKey="name"
+                  dataKey="value"
+                  metricLabel="Vehicles"
+                  showShare
+                  describe={({ point, value }) => `${value.toLocaleString('en-US')} vehicles are ${point.name === 'Active' ? 'available for dispatch.' : 'currently in maintenance.'}`}
                 />
               </PieChart>
             </ResponsiveContainer>

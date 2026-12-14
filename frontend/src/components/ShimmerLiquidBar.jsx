@@ -23,9 +23,9 @@ export function ShimmerLiquidBar({
   return (
     <div className={cn('w-full', className)}>
       {showLabel && (
-        <div className="flex justify-between mb-1.5 text-xs font-medium text-[rgb(var(--muted-foreground))]">
-          <span>{label}</span>
-          <span className="font-mono font-semibold text-[rgb(var(--foreground))]">
+        <div className="flex min-w-0 items-center justify-between gap-3 mb-1.5 text-xs font-medium text-[rgb(var(--muted-foreground))]">
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+          <span className="shrink-0 font-mono font-semibold text-[rgb(var(--foreground))]">
             {valueLabel || `${clamped.toFixed(1)}%`}
           </span>
         </div>

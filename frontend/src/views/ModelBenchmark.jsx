@@ -5,7 +5,6 @@ import {
   XAxis,
   YAxis,
   ResponsiveContainer,
-  Tooltip,
   CartesianGrid,
   Cell,
   ReferenceLine,
@@ -15,11 +14,12 @@ import { motion } from 'framer-motion'
 import { GlowCard } from '../components/GlowCard'
 import { BlurredModal } from '../components/BlurredModal'
 import { ChartCard3D } from '../components/ChartCard3D'
+import { ExecutiveTooltip } from '../components/ExecutiveTooltip'
 import { ENDPOINTS, api } from '../lib/api'
-
-const BAR_COLORS = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#dc2626', '#64748b']
+import { useTheme } from '../lib/useTheme'
 
 export default function ModelBenchmark() {
+  const { theme } = useTheme()
   const [benchmark, setBenchmark] = useState(null)
   const [loading, setLoading] = useState(true)
   const [selectedModel, setSelectedModel] = useState(null)
@@ -66,6 +66,7 @@ export default function ModelBenchmark() {
   const thresholds = benchmark.threshold_analysis || []
   const topFeatures = benchmark.top_10_feature_importances || []
   const limitations = benchmark.scientific_limitations || []
+  const chartColor = theme === 'dark' ? '#38BDF8' : '#0D9488'
 
   return (
     <motion.div
@@ -222,16 +223,16 @@ Treat small differences near the random reference cautiously and prioritize stab
                 />
                 <YAxis domain={[0.45, 0.55]} tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} />
                 <ReferenceLine y={0.5} stroke="#f59e0b" strokeDasharray="4 4" />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgb(var(--card))',
-                    borderColor: 'rgb(var(--border))',
-                    borderRadius: '0.75rem',
-                  }}
+                <ExecutiveTooltip
+                  chartData={clsResults}
+                  categoryKey="model"
+                  dataKey="cv_roc_auc_mean"
+                  metricLabel="5-fold CV ROC-AUC"
+                  describe={({ point, value }) => `${point.model === bestCls.model ? 'Selected winner. ' : ''}${value >= 0.5 ? 'Above' : 'Below'} the 0.50 random-ranking reference.`}
                 />
                 <Bar dataKey="cv_roc_auc_mean" name="CV ROC-AUC" radius={[5, 5, 0, 0]}>
-                  {clsResults.map((entry, idx) => (
-                    <Cell key={entry.model} fill={BAR_COLORS[idx % BAR_COLORS.length]} />
+                  {clsResults.map((entry) => (
+                    <Cell key={entry.model} fill={entry.model === bestCls.model ? '#10B981' : chartColor} />
                   ))}
                 </Bar>
               </BarChart>
@@ -264,16 +265,17 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
                   tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }}
                 />
                 <YAxis domain={[20, 26]} tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgb(var(--card))',
-                    borderColor: 'rgb(var(--border))',
-                    borderRadius: '0.75rem',
-                  }}
+                <ExecutiveTooltip
+                  chartData={regResults}
+                  categoryKey="model"
+                  dataKey="cv_rmse_mean"
+                  metricLabel="5-fold CV RMSE"
+                  valueSuffix=" hrs"
+                  describe={({ point, value, data }) => `${point.model === bestReg.model ? 'Selected model. ' : ''}${value === Math.min(...data.map((item) => Number(item.cv_rmse_mean))) ? 'Lowest' : 'Compared'} mean cross-validation error.`}
                 />
                 <Bar dataKey="cv_rmse_mean" name="CV RMSE (hrs)" radius={[5, 5, 0, 0]}>
-                  {regResults.map((entry, idx) => (
-                    <Cell key={entry.model} fill={BAR_COLORS[(idx + 2) % BAR_COLORS.length]} />
+                  {regResults.map((entry) => (
+                    <Cell key={entry.model} fill={entry.model === bestReg.model ? '#10B981' : chartColor} />
                   ))}
                 </Bar>
               </BarChart>
