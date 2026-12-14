@@ -25,10 +25,14 @@ function getBarPalette(theme) {
       }
 }
 
-export function Bar3DVertical({ x, y, width, height, theme = 'dark' }) {
+export function Bar3DVertical({ x, y, width, height, fill, theme = 'dark' }) {
   const id = svgId(useId())
   if (![x, y, width, height].every(Number.isFinite) || width <= 0 || height <= 0) return null
-  const { start, end, cap, bevel, shadow } = getBarPalette(theme)
+  const isAlert = String(fill || '').toUpperCase() === '#F43F5E'
+  const palette = isAlert
+    ? { start: '#F43F5E', end: '#E11D48', cap: '#FB7185', bevel: '#9F1239', shadow: '#F43F5E' }
+    : getBarPalette(theme)
+  const { start, end, cap, bevel, shadow } = palette
   const depth = Math.min(7, width * 0.18, height * 0.2)
 
   return (
@@ -109,14 +113,55 @@ function getPieForegroundColors(fill) {
   return ['#38BDF8', '#4F46E5']
 }
 
+function getPieBevelColor(fill) {
+  const color = String(fill || '').toUpperCase()
+  if (color === '#10B981') return '#6EE7B7'
+  if (color === '#F43F5E') return '#FDA4AF'
+  if (color === '#0284C7' || color === '#0EA5E9') return '#7DD3FC'
+  if (color === '#818CF8' || color === '#6366F1' || color === '#4F46E5') return '#A5B4FC'
+  return '#7DD3FC'
+}
+
+function getOuterArcPath(cx, cy, radius, startAngle, endAngle) {
+  const toPoint = (angle) => {
+    const radians = (angle * Math.PI) / 180
+    return [cx + radius * Math.cos(radians), cy + radius * Math.sin(radians)]
+  }
+  const [startX, startY] = toPoint(startAngle)
+  const [endX, endY] = toPoint(endAngle)
+  const angleSpan = Math.abs(endAngle - startAngle)
+  const sweep = endAngle >= startAngle ? 1 : 0
+  const arc = `A${radius},${radius} 0`
+
+  if (angleSpan >= 359.999) {
+    const [middleX, middleY] = toPoint(startAngle + (sweep ? 180 : -180))
+    return `M${startX},${startY} ${arc} 1,${sweep} ${middleX},${middleY} ${arc} 1,${sweep} ${endX},${endY}`
+  }
+
+  return `M${startX},${startY} ${arc} ${angleSpan > 180 ? 1 : 0},${sweep} ${endX},${endY}`
+}
+
 export function Pie3DRing(props) {
   const id = svgId(useId())
-  const { cx, cy, fill = '#38BDF8' } = props
+  const { cx, cy, fill = '#38BDF8', startAngle, endAngle, outerRadius } = props
   const [start, end] = getPieForegroundColors(fill)
+  const bevel = getPieBevelColor(fill)
+  const squash = 0.64
+  const transform = `translate(0 ${cy * (1 - squash)}) scale(1 ${squash})`
+  const outerRim = getOuterArcPath(cx, cy, outerRadius, startAngle, endAngle)
 
   return (
-    <g>
-      <Sector {...props} cy={cy + 4} fill={getPieBaseColor(fill)} stroke="none" />
+    <g transform={transform}>
+      {[12, 10, 8, 6, 4, 2].map((offset) => (
+        <Sector
+          {...props}
+          key={offset}
+          cy={cy + offset}
+          fill={getPieBaseColor(fill)}
+          fillOpacity={1}
+          stroke="none"
+        />
+      ))}
       <defs>
         <linearGradient id={`pie-front-${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={start} />
@@ -135,7 +180,24 @@ export function Pie3DRing(props) {
         stroke="none"
         filter={`url(#pie-shadow-${id})`}
       />
+      <path d={outerRim} fill="none" stroke={bevel} strokeWidth="1.25" strokeLinecap="round" />
     </g>
+  )
+}
+
+export function Pie3DLabel({ x, y, cy, name, value }) {
+  const label = name ?? value
+  const labelY = cy + (y - cy) * 0.64
+  return (
+    <text
+      x={x}
+      y={labelY}
+      textAnchor="middle"
+      fill="currentColor"
+      className="text-[10px] font-medium"
+    >
+      {label}
+    </text>
   )
 }
 

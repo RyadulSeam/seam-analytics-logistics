@@ -20,7 +20,7 @@ import { ENDPOINTS, api } from '../lib/api'
 import { ChartCard3D } from '../components/ChartCard3D'
 import { GlowCard } from '../components/GlowCard'
 import { ExecutiveTooltip } from '../components/ExecutiveTooltip'
-import { Bar3DVertical, ChartGlowDefs, Pie3DRing } from '../components/Charts3D'
+import { Bar3DVertical, ChartGlowDefs, Pie3DLabel, Pie3DRing } from '../components/Charts3D'
 import { useTheme } from '../lib/useTheme'
 
 const STARTER_QUESTIONS = [
@@ -201,7 +201,14 @@ ${recommendations.length ? recommendations.map((recommendation) => `- ${recommen
             </AreaChart>
           ) : chart_type === 'pie' ? (
             <PieChart>
-              <Pie data={data} dataKey={y_key} nameKey={x_key} outerRadius={80} label shape={<Pie3DRing />}>
+              <Pie
+                data={data}
+                dataKey={y_key}
+                nameKey={x_key}
+                outerRadius={80}
+                label={<Pie3DLabel />}
+                shape={<Pie3DRing />}
+              >
                 {data.map((_, idx) => (
                   <Cell key={idx} fill={palette[idx % palette.length]} />
                 ))}
@@ -340,7 +347,7 @@ export default function AICopilot() {
         ref={containerRef}
         glow="indigo"
         hoverInsight="Ask a data-grounded question or expand an AI-generated chart for its full briefing."
-        className="h-[58vh] min-h-[360px] overflow-y-auto space-y-4"
+        className="h-[58vh] min-h-[360px] overflow-y-auto"
       >
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center text-center text-[rgb(var(--muted-foreground))] px-4">
@@ -351,65 +358,69 @@ export default function AICopilot() {
           </div>
         )}
 
-        {messages.map((msg, idx) => (
-          <div
-            key={idx}
-            className={msg.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
-          >
-            <div
-              className={
-                msg.role === 'user'
-                  ? 'max-w-xl bg-accent-cyan/15 border border-accent-cyan/30 rounded-2xl px-4 py-3 text-sm'
-                  : 'w-full max-w-3xl bg-[rgb(var(--secondary)/0.65)] border border-[rgb(var(--border)/0.6)] rounded-2xl px-4 py-3 text-sm space-y-3'
-              }
-            >
-              {msg.role === 'user' ? (
-                <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
-              ) : (
-                <FormattedMarkdown content={msg.content} />
-              )}
+        {messages.length > 0 && (
+          <div className="space-y-5">
+            {messages.map((msg, idx) => (
+              <div
+                key={idx}
+                className={`my-1.5 flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div
+                  className={
+                    msg.role === 'user'
+                      ? 'max-w-xl bg-accent-cyan/15 border border-accent-cyan/30 rounded-2xl px-4 py-3 text-sm'
+                      : 'w-full max-w-3xl bg-[rgb(var(--secondary)/0.65)] border border-[rgb(var(--border)/0.6)] rounded-2xl px-4 py-3 text-sm space-y-3'
+                  }
+                >
+                  {msg.role === 'user' ? (
+                    <div className="whitespace-pre-wrap leading-relaxed">{msg.content}</div>
+                  ) : (
+                    <FormattedMarkdown content={msg.content} />
+                  )}
 
-              {msg.chart_spec && (
-                <DynamicChart
-                  chartSpec={msg.chart_spec}
-                  analysis={msg.content}
-                  recommendations={msg.recommendations}
-                />
-              )}
+                  {msg.chart_spec && (
+                    <DynamicChart
+                      chartSpec={msg.chart_spec}
+                      analysis={msg.content}
+                      recommendations={msg.recommendations}
+                    />
+                  )}
 
-              {Array.isArray(msg.recommendations) && msg.recommendations.length > 0 && (
-                <div className="pt-2 border-t border-[rgb(var(--border)/0.4)] space-y-1">
-                  <div className="text-xs font-semibold text-emerald-500 uppercase tracking-wider">
-                    Actionable Recommendations
-                  </div>
-                  {msg.recommendations.map((rec, i) => (
-                    <div key={i} className="flex items-start gap-1.5 text-xs text-[rgb(var(--muted-foreground))]">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                      <span>{rec}</span>
+                  {Array.isArray(msg.recommendations) && msg.recommendations.length > 0 && (
+                    <div className="pt-2 border-t border-[rgb(var(--border)/0.4)] space-y-1">
+                      <div className="text-xs font-semibold text-emerald-500 uppercase tracking-wider">
+                        Actionable Recommendations
+                      </div>
+                      {msg.recommendations.map((rec, i) => (
+                        <div key={i} className="flex items-start gap-1.5 text-xs text-[rgb(var(--muted-foreground))]">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                          <span>{rec}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
+                  )}
 
-              {Array.isArray(msg.followups) && msg.followups.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {msg.followups.map((fq, i) => (
-                    <button
-                      key={i}
-                      onClick={() => sendMessage(fq)}
-                      className="text-[11px] px-2.5 py-1 rounded-full bg-accent-cyan/10 border border-accent-cyan/25 text-accent-cyan hover:bg-accent-cyan/20 transition-colors"
-                    >
-                      {fq}
-                    </button>
-                  ))}
+                  {Array.isArray(msg.followups) && msg.followups.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {msg.followups.map((fq, i) => (
+                        <button
+                          key={i}
+                          onClick={() => sendMessage(fq)}
+                          className="text-[11px] px-2.5 py-1 rounded-full bg-accent-cyan/10 border border-accent-cyan/25 text-accent-cyan hover:bg-accent-cyan/20 transition-colors"
+                        >
+                          {fq}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </div>
+            ))}
           </div>
-        ))}
+        )}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-[rgb(var(--muted-foreground))]">
+          <div className="my-1.5 flex items-center gap-2 text-xs text-[rgb(var(--muted-foreground))]">
             <Loader2 className="w-4 h-4 animate-spin text-accent-cyan" />
             <span>Querying verified telemetry &amp; generating chart…</span>
           </div>

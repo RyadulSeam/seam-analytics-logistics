@@ -275,8 +275,21 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
       </div>
 
       {/* Classification Table */}
-      <div className="glass-card">
-        <div className="flex items-center justify-between mb-4">
+      <GlowCard
+        glow="indigo"
+        hoverInsight={`${clsResults.length} classification models ranked by five-fold CV, holdout metrics, and footprint.`}
+        deepDiveTitle="Classification Leaderboard — Deep-Dive"
+        deepDiveMarkdown={`## Classification leaderboard
+> KPI: **${clsResults.length} models** compared using five-fold cross-validation and an 80/20 holdout.
+
+### Model results
+${clsResults.map((model) => `- **${model.model}${model.model === bestCls.model ? ' (selected)' : ''}:** CV ROC-AUC ${model.cv_roc_auc_mean ?? '—'} ± ${model.cv_roc_auc_std ?? '—'}, holdout ROC-AUC ${model.roc_auc ?? '—'}, PR-AUC ${model.pr_auc ?? '—'}, delayed-class F1 ${model.f1_delayed ?? '—'}, footprint ${model.model_size_mb ?? '—'} MB${model.is_baseline ? ' (baseline reference)' : ''}`).join('\n')}
+
+### Engineering recommendation
+Compare CV stability with holdout ROC-AUC, PR-AUC, and delayed-class F1; treat the DummyClassifier as a reference baseline rather than a deployment candidate.`}
+        className="min-w-0"
+      >
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="font-semibold">Classification Leaderboard (Tap row for details)</h2>
           <span className="text-xs text-[rgb(var(--muted-foreground))]">Includes DummyClassifier baseline</span>
         </div>
@@ -298,6 +311,7 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
                 return (
                   <tr
                     key={r.model}
+                    data-chart-interactive
                     onClick={() => setSelectedModel({ ...r, kind: 'Classifier' })}
                     className={`border-b border-[rgb(var(--border)/0.3)] cursor-pointer hover:bg-[rgb(var(--secondary)/0.4)] ${isSelected ? 'bg-accent-cyan/5' : ''}`}
                   >
@@ -321,11 +335,89 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
             </tbody>
           </table>
         </div>
-      </div>
+      </GlowCard>
+
+      <GlowCard
+        glow="cyan"
+        hoverInsight={`${regResults.length} regressors ranked by five-fold CV RMSE with holdout error and footprint.`}
+        deepDiveTitle="Regression Leaderboard — Deep-Dive"
+        deepDiveMarkdown={`## Regression leaderboard
+> KPI: **${regResults.length} regressors** ranked by mean five-fold CV RMSE; lower error is better.
+
+### Model results
+${regResults.map((model) => `- **${model.model}${model.model === bestReg.model ? ' (selected)' : ''}:** CV RMSE ${model.cv_rmse_mean ?? '—'} hrs, holdout RMSE ${model.rmse ?? '—'} hrs, holdout MAE ${model.mae ?? '—'} hrs, CV R² ${model.cv_r2_mean ?? '—'}, footprint ${model.model_size_mb ?? '—'} MB${model.is_baseline ? ' (baseline reference)' : ''}`).join('\n')}
+
+### Engineering recommendation
+Prefer stable cross-validation performance, then compare holdout error and deployment footprint. Interpret R² alongside RMSE and MAE; avoid treating point ETAs as guarantees.`}
+        className="min-w-0"
+      >
+        <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+          <h2 className="font-semibold">Regression Leaderboard</h2>
+          <span className="text-xs text-[rgb(var(--muted-foreground))]">Ranked by 5-fold CV RMSE</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-[rgb(var(--border)/0.5)] text-xs uppercase text-[rgb(var(--muted-foreground))]">
+                <th className="pb-2">Model</th>
+                <th className="pb-2 text-right">CV RMSE (hrs)</th>
+                <th className="pb-2 text-right">Holdout RMSE</th>
+                <th className="pb-2 text-right">Holdout MAE</th>
+                <th className="pb-2 text-right">CV R²</th>
+                <th className="pb-2 text-right">Size (MB)</th>
+                <th className="pb-2 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {regResults.map((model) => {
+                const isSelected = model.model === bestReg.model
+                return (
+                  <tr
+                    key={model.model}
+                    className={`border-b border-[rgb(var(--border)/0.3)] ${isSelected ? 'bg-accent-cyan/5' : ''}`}
+                  >
+                    <td className="py-2.5 font-medium">{model.model}</td>
+                    <td className="py-2.5 text-right font-mono">{model.cv_rmse_mean ?? '—'}</td>
+                    <td className="py-2.5 text-right font-mono">{model.rmse ?? '—'}</td>
+                    <td className="py-2.5 text-right font-mono">{model.mae ?? '—'}</td>
+                    <td className="py-2.5 text-right font-mono">{model.cv_r2_mean ?? '—'}</td>
+                    <td className="py-2.5 text-right font-mono">{model.model_size_mb ?? '—'}</td>
+                    <td className="py-2.5 text-right">
+                      {isSelected ? (
+                        <span className="badge-low">Selected</span>
+                      ) : model.is_baseline ? (
+                        <span className="badge-medium">Baseline</span>
+                      ) : (
+                        <span className="text-xs text-[rgb(var(--muted-foreground))]">Evaluated</span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </GlowCard>
 
       {/* Confusion Matrix, Thresholds & Permutation Importances */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="glass-card">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <GlowCard
+          glow="crimson"
+          hoverInsight={`Holdout matrix: ${cm[1]?.[1] ?? 0} delayed orders caught and ${cm[1]?.[0] ?? 0} missed.`}
+          deepDiveTitle="Holdout Confusion Matrix — Deep-Dive"
+          deepDiveMarkdown={`## Holdout confusion matrix
+> KPI: **${cm[1]?.[1] ?? 0} delayed orders caught** and **${cm[1]?.[0] ?? 0} delayed orders missed** on the held-out set.
+
+### Counts
+- True On-Time: **${cm[0]?.[0] ?? 0}**
+- False Alarm: **${cm[0]?.[1] ?? 0}**
+- Missed Delay: **${cm[1]?.[0] ?? 0}**
+- Caught Delay: **${cm[1]?.[1] ?? 0}**
+
+### Operational recommendation
+Review false alarms against missed delays when selecting an operating threshold; the relative cost of each error depends on dispatch capacity and service commitments.`}
+          className="h-full min-w-0"
+        >
           <h2 className="font-semibold mb-3">Holdout Confusion Matrix</h2>
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
@@ -345,9 +437,22 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
               <div className="text-xl font-bold text-accent-cyan">{cm[1]?.[1] ?? 0}</div>
             </div>
           </div>
-        </div>
+        </GlowCard>
 
-        <div className="glass-card">
+        <GlowCard
+          glow="amber"
+          hoverInsight={`${thresholds.length} probability cutoffs compare flagged volume, delayed-order recall, and precision.`}
+          deepDiveTitle="Probability Threshold Trade-Offs — Deep-Dive"
+          deepDiveMarkdown={`## Probability threshold trade-offs
+> KPI: **${thresholds.length} probability cutoffs** are compared across flagged volume, recall, and precision.
+
+### Threshold results
+${thresholds.map((item) => `- **${(item.threshold * 100).toFixed(0)}%:** ${item.predicted_positive_pct}% flagged, ${(item.recall_delayed * 100).toFixed(1)}% delayed recall, ${(item.precision_delayed * 100).toFixed(1)}% delayed precision`).join('\n') || '- No threshold analysis is available.'}
+
+### Operational recommendation
+Choose a cutoff that balances missed delays against the operational capacity to investigate or intervene on flagged orders.`}
+          className="h-full min-w-0"
+        >
           <h2 className="font-semibold mb-3">Probability Threshold Trade-Offs</h2>
           <div className="space-y-2 text-xs">
             {thresholds.map((t) => (
@@ -362,9 +467,25 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
               </div>
             ))}
           </div>
-        </div>
+        </GlowCard>
 
-        <div className="glass-card">
+        <GlowCard
+          glow="indigo"
+          hoverInsight={`${topFeatures.length} holdout permutation importances are available; the top ${Math.min(7, topFeatures.length)} are shown.`}
+          deepDiveTitle="Permutation Importances — Deep-Dive"
+          deepDiveMarkdown={`## Holdout permutation importances
+> KPI: **${topFeatures.length} features** were evaluated; the leading ${Math.min(7, topFeatures.length)} are shown.
+
+### Highest-ranked features
+${topFeatures.slice(0, 7).map((feature, index) => `- **${index + 1}. ${feature.feature}:** ${feature.importance}`).join('\n') || '- No permutation importance values are available.'}
+
+### Interpretation
+Permutation importance measures the change in holdout model performance after shuffling a feature; it is a model-specific ranking, not proof of causal impact.
+
+### Engineering recommendation
+Use these rankings to prioritize validation of data quality and model behavior, then confirm operational relevance with domain experts.`}
+          className="h-full min-w-0"
+        >
           <h2 className="font-semibold mb-3">Top Permutation Importances (Holdout)</h2>
           <div className="space-y-1.5 text-xs">
             {topFeatures.slice(0, 7).map((f) => (
@@ -377,7 +498,7 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
               </div>
             ))}
           </div>
-        </div>
+        </GlowCard>
       </div>
 
       <BlurredModal

@@ -97,6 +97,10 @@ export default function Overview() {
     delay_pct: Number((hub.delay_rate * 100).toFixed(2)),
     orders: hub.orders,
   }))
+  const highestDelayHub = hubChartData.reduce(
+    (highest, current) => (!highest || current.delay_pct > highest.delay_pct ? current : highest),
+    null,
+  )
   const fleetReadinessData = [
     { name: 'Active', value: data.active_vehicles || 0 },
     { name: 'Maintenance', value: data.maintenance_vehicles || 0 },
@@ -323,7 +327,10 @@ Prioritize hubs with both elevated delay rates and material order volume to maxi
                 />
                 <Bar dataKey="delay_pct" name="Delay %" shape={<Bar3DVertical theme={theme} />}>
                   {hubChartData.map((entry) => (
-                    <Cell key={entry.hub} fill={chartColors.primary} />
+                    <Cell
+                      key={entry.hub}
+                      fill={entry.hub === highestDelayHub?.hub && entry.delay_pct >= 22 ? '#F43F5E' : chartColors.primary}
+                    />
                   ))}
                 </Bar>
               </BarChart>
