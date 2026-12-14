@@ -18,6 +18,8 @@ import {
 import { Send, RefreshCw, Loader2, Sparkles, CheckCircle2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { ENDPOINTS, api } from '../lib/api'
+import { ChartCard3D } from '../components/ChartCard3D'
+import { GlowCard } from '../components/GlowCard'
 
 const CHART_COLORS = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#dc2626', '#3b82f6']
 
@@ -140,15 +142,35 @@ function FormattedMarkdown({ content }) {
   return <div className="space-y-2">{blocks}</div>
 }
 
-function DynamicChart({ chartSpec }) {
+function DynamicChart({ chartSpec, analysis = '', recommendations = [] }) {
   if (!chartSpec?.has_chart || !Array.isArray(chartSpec.data) || chartSpec.data.length === 0) {
     return null
   }
   const { chart_type, title, x_key, y_key, data } = chartSpec
+  const leadingPoint = [...data].sort((a, b) => Number(b[y_key]) - Number(a[y_key]))[0]
+  const dataSummary = data.slice(0, 8).map((row) => `- **${row[x_key]}:** ${row[y_key]}`).join('\n')
 
   return (
-    <div className="mt-3 p-4 rounded-xl bg-[rgb(var(--background)/0.6)] border border-[rgb(var(--border)/0.5)]">
-      <div className="text-xs font-semibold text-accent-cyan mb-3">{title}</div>
+    <ChartCard3D
+      title={title || 'AI-Generated Chart'}
+      actionLabel="Expand Chart & Analysis"
+      insight={leadingPoint ? `${leadingPoint[x_key]} leads at ${leadingPoint[y_key]}.` : 'Chart generated from the current AI analysis.'}
+      deepDiveMarkdown={`## AI-generated chart analysis
+${analysis || 'No narrative analysis was returned with this chart.'}
+
+### Chart snapshot
+- Chart type: **${chart_type || 'bar'}**
+- Category field: **${x_key}**
+- Metric field: **${y_key}**
+- Highest displayed value: **${leadingPoint ? `${leadingPoint[x_key]} (${leadingPoint[y_key]})` : 'Not available'}**
+
+### Displayed values
+${dataSummary}
+
+### Operational recommendations
+${recommendations.length ? recommendations.map((recommendation) => `- ${recommendation}`).join('\n') : '- Validate the observed pattern against source telemetry before operational decisions.'}`}
+      className="mt-3"
+    >
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           {chart_type === 'line' ? (
@@ -191,7 +213,7 @@ function DynamicChart({ chartSpec }) {
           )}
         </ResponsiveContainer>
       </div>
-    </div>
+    </ChartCard3D>
   )
 }
 
@@ -273,6 +295,9 @@ export default function AICopilot() {
           <p className="text-sm text-[rgb(var(--muted-foreground))]">
             Data-grounded KPI Q&amp;A with live validated Recharts visualization
           </p>
+          <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-cyan-800 dark:text-cyan-200">
+            Seam Analytics • Executive Command
+          </span>
         </div>
         <button
           onClick={() => setMessages([])}
@@ -298,9 +323,11 @@ export default function AICopilot() {
       </div>
 
       {/* Chat Thread */}
-      <div
+      <GlowCard
         ref={containerRef}
-        className="h-[58vh] min-h-[360px] overflow-y-auto glass-card space-y-4"
+        glow="indigo"
+        hoverInsight="Ask a data-grounded question or expand an AI-generated chart for its full briefing."
+        className="h-[58vh] min-h-[360px] overflow-y-auto space-y-4"
       >
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center text-center text-[rgb(var(--muted-foreground))] px-4">
@@ -329,7 +356,13 @@ export default function AICopilot() {
                 <FormattedMarkdown content={msg.content} />
               )}
 
-              {msg.chart_spec && <DynamicChart chartSpec={msg.chart_spec} />}
+              {msg.chart_spec && (
+                <DynamicChart
+                  chartSpec={msg.chart_spec}
+                  analysis={msg.content}
+                  recommendations={msg.recommendations}
+                />
+              )}
 
               {Array.isArray(msg.recommendations) && msg.recommendations.length > 0 && (
                 <div className="pt-2 border-t border-[rgb(var(--border)/0.4)] space-y-1">
@@ -368,7 +401,7 @@ export default function AICopilot() {
             <span>Querying verified telemetry &amp; generating chart…</span>
           </div>
         )}
-      </div>
+      </GlowCard>
 
       {/* Input */}
       <div className="flex gap-2 items-end">

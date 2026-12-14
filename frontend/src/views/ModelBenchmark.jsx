@@ -10,10 +10,11 @@ import {
   Cell,
   ReferenceLine,
 } from 'recharts'
-import { BarChart3, ShieldAlert, Info, CheckCircle2 } from 'lucide-react'
+import { Info, CheckCircle2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { GlowCard } from '../components/GlowCard'
 import { BlurredModal } from '../components/BlurredModal'
+import { ChartCard3D } from '../components/ChartCard3D'
 import { ENDPOINTS, api } from '../lib/api'
 
 const BAR_COLORS = ['#06b6d4', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#dc2626', '#64748b']
@@ -103,30 +104,87 @@ export default function ModelBenchmark() {
 
       {/* Selected Models KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <GlowCard glow="cyan">
+        <GlowCard
+          glow="cyan"
+          hoverInsight={`${bestCls.model || 'Selected model'} leads the classifier selection.`}
+          deepDiveTitle="Selected Classifier — Executive Deep-Dive"
+          deepDiveMarkdown={`## Selected classifier
+> KPI: **${bestCls.model || 'Unavailable'}** selected using five-fold cross-validation metrics.
+
+### Evaluation snapshot
+- Mean CV ROC-AUC: **${bestCls.cv_roc_auc_mean ?? bestCls.roc_auc ?? '—'}**
+- CV ROC-AUC standard deviation: **${bestCls.cv_roc_auc_std ?? '—'}**
+- Holdout ROC-AUC: **${bestCls.roc_auc ?? '—'}**
+- PR-AUC: **${bestCls.pr_auc ?? '—'}**
+- Delayed-class F1: **${bestCls.f1_delayed ?? '—'}**
+
+### Engineering recommendation
+Balance cross-validated performance against holdout behavior, inference cost, and model footprint before deployment.`}
+        >
           <div className="text-xs uppercase text-[rgb(var(--muted-foreground))] font-semibold">Selected Classifier</div>
-          <div className="text-lg font-bold text-accent-cyan mt-1">{bestCls.model || '—'}</div>
+          <div className="mt-1 break-words text-base font-bold leading-snug text-accent-cyan sm:text-lg">{bestCls.model || '—'}</div>
           <div className="text-xs text-[rgb(var(--muted-foreground))] mt-1">
             CV ROC-AUC: {bestCls.cv_roc_auc_mean ?? bestCls.roc_auc ?? '—'}
           </div>
         </GlowCard>
-        <GlowCard glow="indigo">
+        <GlowCard
+          glow="indigo"
+          hoverInsight={`${bestCls.model_size_mb ?? '—'} MB selected classifier footprint.`}
+          deepDiveTitle="Classifier Footprint — Executive Deep-Dive"
+          deepDiveMarkdown={`## Classifier deployment footprint
+> KPI: **${bestCls.model_size_mb ?? '—'} MB** serialized size; reported PR-AUC is **${bestCls.pr_auc ?? '—'}**.
+
+### Interpretation
+- PR-AUC is useful for understanding delayed-order ranking under class imbalance.
+- Footprint affects artifact storage and deployment constraints.
+
+### Engineering recommendation
+Use the smallest model that preserves acceptable holdout and cross-validation performance for the operational use case.`}
+        >
           <div className="text-xs uppercase text-[rgb(var(--muted-foreground))] font-semibold">Classifier Footprint</div>
-          <div className="text-lg font-bold text-accent-indigo mt-1">{bestCls.model_size_mb ?? '—'} MB</div>
+          <div className="mt-1 break-words text-base font-bold leading-snug text-accent-indigo sm:text-lg">{bestCls.model_size_mb ?? '—'} MB</div>
           <div className="text-xs text-[rgb(var(--muted-foreground))] mt-1">
             PR-AUC: {bestCls.pr_auc ?? '—'} (baseline 0.2112)
           </div>
         </GlowCard>
-        <GlowCard glow="emerald">
+        <GlowCard
+          glow="emerald"
+          hoverInsight={`${bestReg.model || 'Selected regressor'} has a ${bestReg.cv_rmse_mean ?? bestReg.rmse ?? '—'} hr CV RMSE.`}
+          deepDiveTitle="Selected Regressor — Executive Deep-Dive"
+          deepDiveMarkdown={`## Selected regressor
+> KPI: **${bestReg.model || 'Unavailable'}**, with mean CV RMSE **${bestReg.cv_rmse_mean ?? bestReg.rmse ?? '—'} hours**.
+
+### Evaluation snapshot
+- Mean CV R²: **${bestReg.cv_r2_mean ?? bestReg.r2 ?? '—'}**
+- Holdout RMSE: **${bestReg.rmse ?? '—'} hours**
+- Holdout MAE: **${bestReg.mae ?? '—'} hours**
+- Model footprint: **${bestReg.model_size_mb ?? '—'} MB**
+
+### Engineering recommendation
+Consider the weak or negative R² baseline when translating ETA predictions into dispatch decisions.`}
+        >
           <div className="text-xs uppercase text-[rgb(var(--muted-foreground))] font-semibold">Selected Regressor</div>
-          <div className="text-lg font-bold text-emerald-500 mt-1">{bestReg.model || '—'}</div>
+          <div className="mt-1 break-words text-base font-bold leading-snug text-emerald-500 sm:text-lg">{bestReg.model || '—'}</div>
           <div className="text-xs text-[rgb(var(--muted-foreground))] mt-1">
             CV RMSE: {bestReg.cv_rmse_mean ?? bestReg.rmse ?? '—'} hrs
           </div>
         </GlowCard>
-        <GlowCard glow="crimson">
+        <GlowCard
+          glow="crimson"
+          hoverInsight={`Holdout comparison remains near the mean baseline (R² ${bestReg.cv_r2_mean ?? bestReg.r2 ?? '—'}).`}
+          deepDiveTitle="Regression R-squared — Model Caveat"
+          deepDiveMarkdown={`## Predictive ceiling
+> KPI: **CV R² ${bestReg.cv_r2_mean ?? bestReg.r2 ?? '—'}**; the selected regression model is not superior to a mean baseline in this evaluation.
+
+### Decision context
+- Review RMSE and MAE as operational error measures rather than relying on R² alone.
+- Avoid presenting point ETAs as high-confidence commitments where the model has limited explanatory power.
+
+### Operational recommendation
+Communicate uncertainty and use ETA outputs as decision support, not as guaranteed arrival times.`}
+        >
           <div className="text-xs uppercase text-[rgb(var(--muted-foreground))] font-semibold">Regression R²</div>
-          <div className="text-lg font-bold text-crimson-500 mt-1">{bestReg.cv_r2_mean ?? bestReg.r2 ?? '—'}</div>
+          <div className="mt-1 break-words text-base font-bold leading-snug text-crimson-500 sm:text-lg">{bestReg.cv_r2_mean ?? bestReg.r2 ?? '—'}</div>
           <div className="text-xs text-[rgb(var(--muted-foreground))] mt-1">
             Not superior to mean baseline
           </div>
@@ -135,14 +193,25 @@ export default function ModelBenchmark() {
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="glass-card">
-          <div className="flex items-center gap-2 mb-4">
-            <BarChart3 className="w-4 h-4 text-accent-cyan" />
-            <h2 className="font-semibold">Classifier 5-Fold CV ROC-AUC</h2>
-          </div>
-          <div className="h-64 w-full">
+        <ChartCard3D
+          title="Classifier 5-Fold CV ROC-AUC"
+          insight={`${clsResults.length} models benchmarked against the 0.50 random reference.`}
+          deepDiveMarkdown={`## Classifier discrimination
+> KPI: **${clsResults.length} models** compared using the five-fold CV ROC-AUC mean.
+
+### Reading the chart
+- The dashed reference marks **0.50**, equivalent to random ranking.
+- Use the leaderboard for CV variability, holdout ROC-AUC, PR-AUC, F1, and model footprint.
+
+### Engineering recommendation
+Treat small differences near the random reference cautiously and prioritize stable holdout and class-specific metrics.`}
+        >
+          <div className="relative h-64 w-full">
+            <span className="pointer-events-none absolute right-2 top-1 z-10 rounded-full border border-amber-400/50 bg-slate-950 px-2.5 py-1 text-[10px] font-bold text-amber-200 shadow-lg">
+              Random reference • 0.50
+            </span>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={clsResults} margin={{ top: 10, right: 16, bottom: 30, left: 0 }}>
+              <BarChart data={clsResults} margin={{ top: 30, right: 16, bottom: 30, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--border) / 0.35)" />
                 <XAxis
                   dataKey="model"
@@ -152,7 +221,7 @@ export default function ModelBenchmark() {
                   tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }}
                 />
                 <YAxis domain={[0.45, 0.55]} tick={{ fontSize: 11, fill: 'rgb(var(--muted-foreground))' }} />
-                <ReferenceLine y={0.5} stroke="#f59e0b" strokeDasharray="4 4" label={{ value: 'Random (0.50)', fill: '#f59e0b', fontSize: 10 }} />
+                <ReferenceLine y={0.5} stroke="#f59e0b" strokeDasharray="4 4" />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'rgb(var(--card))',
@@ -168,13 +237,21 @@ export default function ModelBenchmark() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </ChartCard3D>
 
-        <div className="glass-card">
-          <div className="flex items-center gap-2 mb-4">
-            <ShieldAlert className="w-4 h-4 text-accent-indigo" />
-            <h2 className="font-semibold">Regressor 5-Fold CV RMSE (hrs)</h2>
-          </div>
+        <ChartCard3D
+          title="Regressor 5-Fold CV RMSE (hrs)"
+          insight={bestReg.model ? `${bestReg.model}: ${bestReg.cv_rmse_mean ?? '—'} hours mean CV RMSE.` : 'No selected regressor available.'}
+          deepDiveMarkdown={`## ETA regression error
+> KPI: **${bestReg.cv_rmse_mean ?? '—'} hours mean CV RMSE** for ${bestReg.model || 'the selected regressor'}.
+
+### Reading the chart
+- Lower RMSE indicates smaller typical prediction error on the five-fold validation splits.
+- Compare against holdout RMSE and MAE before assessing real-world usefulness.
+
+### Engineering recommendation
+Use the benchmark as a comparative baseline; the reported R² caveat limits interpretation of point predictions.`}
+        >
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={regResults} margin={{ top: 10, right: 16, bottom: 30, left: 0 }}>
@@ -202,7 +279,7 @@ export default function ModelBenchmark() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </ChartCard3D>
       </div>
 
       {/* Classification Table */}
@@ -315,6 +392,28 @@ export default function ModelBenchmark() {
         isOpen={Boolean(selectedModel)}
         onClose={() => setSelectedModel(null)}
         title={selectedModel ? `${selectedModel.model} (${selectedModel.kind})` : ''}
+        markdown={selectedModel ? `## ${selectedModel.model} — ${selectedModel.kind} benchmark
+> KPI: **${selectedModel.cv_roc_auc_mean ?? selectedModel.roc_auc ?? '—'} mean five-fold CV ROC-AUC** (± ${selectedModel.cv_roc_auc_std ?? '—'}).
+
+### Cross-validation and holdout
+- CV folds: **5**
+- CV ROC-AUC: **${selectedModel.cv_roc_auc_mean ?? '—'} ± ${selectedModel.cv_roc_auc_std ?? '—'}**
+- CV PR-AUC: **${selectedModel.cv_pr_auc_mean ?? '—'}**
+- Holdout ROC-AUC: **${selectedModel.roc_auc ?? '—'}**
+- Holdout PR-AUC: **${selectedModel.pr_auc ?? '—'}**
+- Delayed-class precision / recall / F1: **${selectedModel.precision_delayed ?? '—'} / ${selectedModel.recall_delayed ?? '—'} / ${selectedModel.f1_delayed ?? '—'}**
+- Holdout Brier score: **${selectedModel.brier_score ?? '—'}**
+
+### Engineering footprint
+- Serialized size: **${selectedModel.model_size_mb ?? '—'} MB**
+- Training time: **${selectedModel.train_time_s ?? '—'} seconds**
+- Inference latency: **${selectedModel.inference_latency_ms ?? '—'} ms per prediction**
+- ${selectedModel.is_baseline ? 'This DummyClassifier is a reference baseline, not a deployment candidate.' : 'Assess the model against the dummy baseline and the selected classifier before deployment.'}
+
+### Engineering rationale
+The benchmark uses a stratified five-fold CV comparison and a held-out 80/20 split. Consider class imbalance through PR-AUC and delayed-class F1, then balance those metrics against latency and serialized footprint.
+
+${(benchmark.rejected_reasons?.[selectedModel.model] || []).length ? `### Evaluation notes\n${benchmark.rejected_reasons[selectedModel.model].map((reason) => `- ${reason}`).join('\n')}` : ''}` : ''}
       >
         {selectedModel && (
           <div className="space-y-3 text-sm">

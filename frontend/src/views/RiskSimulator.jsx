@@ -295,7 +295,26 @@ export default function RiskSimulator() {
 
       {/* Prediction Result */}
       {result && (
-        <GlowCard glow={result.risk_level === 'HIGH' ? 'crimson' : result.risk_level === 'MEDIUM' ? 'amber' : 'emerald'}>
+        <GlowCard
+          glow={result.risk_level === 'HIGH' ? 'crimson' : result.risk_level === 'MEDIUM' ? 'amber' : 'emerald'}
+          hoverInsight={`${result.risk_level} risk • ${Number(result.delay_probability).toFixed(1)}% delay probability.`}
+          deepDiveTitle="Dispatch Risk Prediction — Executive Briefing"
+          deepDiveMarkdown={`## Dispatch risk assessment
+> KPI: **${Number(result.delay_probability).toFixed(1)}% delay probability**, classified as **${result.risk_level}**.
+
+### Prediction outcome
+- Predicted transit: **${formatHours(result.predicted_delivery_hours, 2)}**
+- Automatic red alert (>75%): **${result.alert_triggered ? 'Triggered' : 'Not triggered'}**
+- Dispatch origin: **${hubName}**
+- Assigned vehicle: **${vehicleCode} (${selectedVehicle?.vehicle_model || vehicleType})**
+- Assigned driver: **${selectedDriver?.driver_name || `#${driverId}`}**
+
+### Model context
+This prediction uses the currently selected pre-dispatch operational features. Historical model performance is near the random-classification baseline; interpret the score as decision support rather than certainty.
+
+### Operational recommendation
+Review the highest-impact risk inputs and validate resource availability before changing the dispatch assignment.`}
+        >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div className="flex justify-center">
               <GlowRingGauge

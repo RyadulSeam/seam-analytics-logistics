@@ -33,7 +33,11 @@ export function PremiumHeader({ connectionStatus, onReconnect, className = '' })
       )}
     >
       <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <motion.div
+          whileHover={{ rotateY: 18, rotateX: -12, scale: 1.06 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 18 }}
+          className="w-9 h-9 rounded-xl border border-cyan-200/30 bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/30 [transform-style:preserve-3d]"
+        >
           <svg width="22" height="22" viewBox="0 0 128 128" fill="none" aria-hidden="true">
             <path
               d="M64 20 C84 20, 96 30, 96 46 C96 56, 86 64, 74 64 L54 64 C42 64, 32 72, 32 82 C32 98, 44 108, 64 108 C84 108, 96 98, 96 84"
@@ -43,13 +47,13 @@ export function PremiumHeader({ connectionStatus, onReconnect, className = '' })
               fill="none"
             />
           </svg>
-        </div>
-        <div>
+        </motion.div>
+        <div className="min-w-0">
           <span className="font-bold text-lg tracking-tight">
             Seam <span className="text-accent-cyan">Analytics</span>
           </span>
-          <span className="hidden sm:inline-block ml-2.5 text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/20">
-            Logistics Ops
+          <span className="hidden sm:block text-[9px] font-bold uppercase tracking-[0.15em] text-[rgb(var(--muted-foreground))]">
+            Seam Analytics • Executive Command
           </span>
         </div>
       </div>
@@ -114,14 +118,19 @@ export function PremiumBottomNav({ activeView, onViewChange }) {
             whileTap={{ scale: 0.92 }}
             onClick={() => onViewChange(view.id)}
             className={cn(
-              'flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-colors',
-              isActive
-                ? 'bg-accent-cyan/15 text-accent-cyan'
-                : 'text-[rgb(var(--muted-foreground))] hover:text-accent-cyan',
+              'relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-colors',
+              isActive ? 'text-accent-cyan' : 'text-[rgb(var(--muted-foreground))] hover:text-accent-cyan',
             )}
           >
-            <Icon className="w-4 h-4" />
-            <span className="text-[10px] font-semibold tracking-tight">{view.label}</span>
+            {isActive && (
+              <motion.span
+                layoutId="seam-active-view-pill"
+                className="absolute inset-0 rounded-xl bg-accent-cyan/15"
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+              />
+            )}
+            <Icon className="relative z-10 w-4 h-4" />
+            <span className="relative z-10 text-[10px] font-semibold tracking-tight">{view.label}</span>
           </motion.button>
         )
       })}

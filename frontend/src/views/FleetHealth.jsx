@@ -76,11 +76,27 @@ export default function FleetHealth() {
       </div>
 
       {/* Gauges Row */}
-      <div className="glass-card grid grid-cols-1 md:grid-cols-3 gap-6">
+      <GlowCard
+        glow="cyan"
+        hoverInsight={`${summary.active_vehicles} of ${totalVehicles} vehicles active; ${summary.alert_vehicles} flagged.`}
+        deepDiveTitle="Fleet Availability — Executive Deep-Dive"
+        deepDiveMarkdown={`## Fleet and network status
+> KPI: **${summary.active_vehicles} of ${totalVehicles} vehicles active**; **${summary.alert_vehicles} maintenance alerts**.
+
+### Service context
+- Active fleet share: **${formatPercent(activePct, 1)}**
+- Alert share: **${formatPercent(alertPct, 1)}**
+- Network on-time SLA: **${formatPercent((summary.on_time_rate || 0) * 100, 2)}**
+- Hubs reporting: **${summary.total_hubs}**
+
+### Operational recommendation
+Protect available dispatch capacity by reviewing alert vehicles against upcoming route demand.`}
+        className="grid grid-cols-1 md:grid-cols-3 gap-6"
+      >
         <GlowRingGauge value={activePct} label="Fleet Active Share" sublabel={`${summary.active_vehicles}/${totalVehicles}`} color="emerald" />
         <GlowRingGauge value={(summary.on_time_rate || 0) * 100} label="Network On-Time SLA" sublabel="27,979 orders" color="cyan" />
         <GlowRingGauge value={alertPct} label="Maintenance Alerts" sublabel={`${summary.alert_vehicles} units`} color="crimson" />
-      </div>
+      </GlowCard>
 
       {/* Hub Cards */}
       <div>
@@ -90,7 +106,23 @@ export default function FleetHealth() {
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {hubs.map((hub) => (
-            <GlowCard key={hub.hub} glow={hub.delay_rate >= 0.215 ? 'crimson' : 'cyan'}>
+            <GlowCard
+              key={hub.hub}
+              glow={hub.delay_rate >= 0.215 ? 'crimson' : 'cyan'}
+              hoverInsight={`${formatPercent(hub.delay_rate * 100, 2)} delay across ${hub.orders.toLocaleString()} orders.`}
+              deepDiveTitle={`${hub.hub} — Hub Operations Briefing`}
+              deepDiveMarkdown={`## ${hub.hub} operating profile
+> KPI: **${formatPercent(hub.delay_rate * 100, 2)} delay** across **${hub.orders.toLocaleString()} orders**.
+
+### Capacity and service
+- Configured capacity: **${hub.hub_capacity}**
+- Average delivery: **${formatHours(hub.avg_delivery_hours, 2)}**
+- Customer satisfaction: **${hub.avg_csat}/5.0**
+- Delayed orders: **${hub.delayed_orders?.toLocaleString?.() ?? 'Not available'}**
+
+### Operational recommendation
+Review processing constraints and order volume together when prioritizing hub-level improvements.`}
+            >
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-semibold">{hub.hub}</h3>
                 <span className={delayBadgeClass(hub.delay_rate)}>
@@ -118,7 +150,22 @@ export default function FleetHealth() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {models.map((m) => (
-            <div key={m.model} className="p-3.5 rounded-xl bg-[rgb(var(--secondary)/0.5)] border border-[rgb(var(--border)/0.4)]">
+            <GlowCard
+              key={m.model}
+              glow="indigo"
+              hoverInsight={`${m.active} active of ${m.total} total units.`}
+              deepDiveTitle={`${m.model} — Fleet Model Briefing`}
+              deepDiveMarkdown={`## ${m.model} fleet profile
+> KPI: **${m.total} units**, including **${m.active} active** and **${m.maintenance} in maintenance**.
+
+### Reliability indicators
+- Average breakdowns: **${m.avg_breakdowns}**
+- Active share: **${formatPercent(m.total ? (m.active / m.total) * 100 : 0, 1)}**
+
+### Operational recommendation
+Use breakdown history and current maintenance status to plan replacement capacity.`}
+              className="p-3.5"
+            >
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-sm">{m.model}</span>
                 <span className="text-xs font-mono text-accent-cyan">{m.total} units</span>
@@ -127,13 +174,27 @@ export default function FleetHealth() {
                 <span>Active: {m.active} / Maint: {m.maintenance}</span>
                 <span>Avg Brk: {m.avg_breakdowns}</span>
               </div>
-            </div>
+            </GlowCard>
           ))}
         </div>
       </div>
 
       {/* Filterable Fleet Table */}
-      <div className="glass-card">
+      <GlowCard
+        glow="amber"
+        hoverInsight={`${filteredVehicles.length} vehicles currently match the ${filter} roster filter.`}
+        deepDiveTitle="Fleet Roster — Operations Briefing"
+        deepDiveMarkdown={`## Fleet roster snapshot
+> KPI: **${filteredVehicles.length} vehicles** currently match the **${filter}** filter.
+
+### Current fleet composition
+- Active units: **${allVehicles.filter((vehicle) => vehicle.vehicle_status === 'Active').length}**
+- Maintenance units: **${allVehicles.filter((vehicle) => vehicle.vehicle_status === 'Maintenance').length}**
+- Alert units: **${allVehicles.filter((vehicle) => vehicle.alert === 1).length}**
+
+### Operational recommendation
+Check flagged assets and maintenance status before assigning vehicles to time-critical routes.`}
+      >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <h2 className="font-semibold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-500" />
@@ -190,11 +251,20 @@ export default function FleetHealth() {
             </tbody>
           </table>
         </div>
-      </div>
+      </GlowCard>
 
       {/* Driver Leaders */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="glass-card">
+        <GlowCard
+          glow="emerald"
+          hoverInsight="Drivers with the lowest historical delay rates in the current dataset."
+          deepDiveTitle="Lowest Delay Rate Drivers"
+          deepDiveMarkdown={`## Lower-delay driver cohort
+> KPI: **${(drivers.top_performers || []).length} drivers** are shown as the lowest-delay performers.
+
+### Operational recommendation
+Review route, shift, and experience context before attributing performance differences to individual drivers.`}
+        >
           <h2 className="font-semibold mb-3 flex items-center gap-2 text-emerald-500">
             <Users className="w-4 h-4" /> Lowest Delay Rate Drivers
           </h2>
@@ -206,8 +276,17 @@ export default function FleetHealth() {
               </div>
             ))}
           </div>
-        </div>
-        <div className="glass-card">
+        </GlowCard>
+        <GlowCard
+          glow="crimson"
+          hoverInsight="Drivers with the highest historical delay rates in the current dataset."
+          deepDiveTitle="Highest Delay Rate Drivers"
+          deepDiveMarkdown={`## Higher-delay driver cohort
+> KPI: **${(drivers.bottom_performers || []).length} drivers** are shown as the highest-delay performers.
+
+### Operational recommendation
+Check route difficulty, shift conditions, and sample sizes before planning coaching or workload changes.`}
+        >
           <h2 className="font-semibold mb-3 flex items-center gap-2 text-crimson-500">
             <Users className="w-4 h-4" /> Highest Delay Rate Drivers
           </h2>
@@ -219,7 +298,7 @@ export default function FleetHealth() {
               </div>
             ))}
           </div>
-        </div>
+        </GlowCard>
       </div>
     </motion.div>
   )

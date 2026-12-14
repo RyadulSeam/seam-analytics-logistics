@@ -14,7 +14,6 @@ import {
   CartesianGrid,
 } from 'recharts'
 import {
-  ShieldAlert,
   Truck,
   AlertCircle,
   PackageCheck,
@@ -29,6 +28,7 @@ import { GlowCard } from '../components/GlowCard'
 import { GlowRingGauge } from '../components/GlowRingGauge'
 import { ShimmerLiquidBar } from '../components/ShimmerLiquidBar'
 import { BlurredModal } from '../components/BlurredModal'
+import { ChartCard3D } from '../components/ChartCard3D'
 
 const HUB_COLORS = ['#dc2626', '#f59e0b', '#8b5cf6', '#06b6d4', '#3b82f6', '#10b981']
 
@@ -112,7 +112,20 @@ export default function Overview() {
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <GlowCard glow="cyan">
+        <GlowCard
+          glow="cyan"
+          hoverInsight="Order volume anchors the full historical operating baseline."
+          deepDiveTitle="Total Orders — Executive Deep-Dive"
+          deepDiveMarkdown={`## Network order volume
+> KPI: **${formatNumber(data.total_orders, { compact: false })} total orders** are represented in this verified baseline.
+
+### Operating context
+- Cancelled orders: **${formatNumber(data.cancelled_orders, { compact: false })}**
+- The total is the denominator for network-level service and delay measures.
+
+### Operational recommendation
+Use this baseline to normalize hub-level rates before comparing absolute workload.`}
+        >
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
             <span>Total Orders</span>
             <PackageCheck className="w-4 h-4 text-accent-cyan" />
@@ -125,7 +138,20 @@ export default function Overview() {
           </div>
         </GlowCard>
 
-        <GlowCard glow="emerald">
+        <GlowCard
+          glow="emerald"
+          hoverInsight="On-time share is the primary service-level outcome."
+          deepDiveTitle="On-Time SLA — Executive Deep-Dive"
+          deepDiveMarkdown={`## Service reliability
+> KPI: **${formatPercent((data.on_time_rate || 0) * 100, 2)}** of orders met the on-time service measure.
+
+### Delay exposure
+- Delayed order share: **${formatPercent((data.delayed_rate || 0) * 100, 2)}**
+- Compare hub delay rates to identify concentrated service gaps.
+
+### Operational recommendation
+Prioritize repeatable process changes at hubs with the highest order-weighted delay contribution.`}
+        >
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
             <span>On-Time SLA</span>
             <Clock className="w-4 h-4 text-emerald-500" />
@@ -138,7 +164,20 @@ export default function Overview() {
           </div>
         </GlowCard>
 
-        <GlowCard glow="indigo">
+        <GlowCard
+          glow="indigo"
+          hoverInsight="Transit time is best interpreted beside the median and SLA."
+          deepDiveTitle="Average Transit — Executive Deep-Dive"
+          deepDiveMarkdown={`## Delivery speed
+> KPI: **${formatHours(data.avg_delivery_hours, 2)} average transit**, with a median of **${formatHours(data.median_delivery_hours, 2)}**.
+
+### Interpretation
+- A gap between mean and median can signal a long-tail of unusually slow deliveries.
+- Transit time is a network aggregate; review hub-level variation before assigning causes.
+
+### Operational recommendation
+Investigate the highest-delay hubs and their dwell patterns before changing dispatch targets.`}
+        >
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
             <span>Avg Transit</span>
             <Clock className="w-4 h-4 text-accent-indigo" />
@@ -151,7 +190,20 @@ export default function Overview() {
           </div>
         </GlowCard>
 
-        <GlowCard glow="amber">
+        <GlowCard
+          glow="amber"
+          hoverInsight="Customer satisfaction provides a customer-facing check on operations."
+          deepDiveTitle="Average CSAT — Executive Deep-Dive"
+          deepDiveMarkdown={`## Customer experience
+> KPI: **${data.avg_csat ? `${data.avg_csat} / 5.0` : 'Not available'}** average customer satisfaction.
+
+### Related signal
+- Average hub processing time: **${formatHours(data.avg_hub_processing_hours, 2)}**
+- CSAT should be read alongside delivery reliability and processing time.
+
+### Operational recommendation
+Pair customer feedback trends with late-delivery cohorts to isolate experience drivers.`}
+        >
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
             <span>Avg CSAT</span>
             <Star className="w-4 h-4 text-amber-500" />
@@ -164,7 +216,20 @@ export default function Overview() {
           </div>
         </GlowCard>
 
-        <GlowCard glow="crimson">
+        <GlowCard
+          glow="crimson"
+          hoverInsight="Active maintenance alerts represent near-term fleet availability risk."
+          deepDiveTitle="Fleet Alerts — Executive Deep-Dive"
+          deepDiveMarkdown={`## Fleet risk
+> KPI: **${data.alert_vehicles ?? 0} alerts** across **${data.total_vehicles || 45} vehicles**.
+
+### Availability context
+- Active vehicles: **${data.active_vehicles ?? 0}**
+- Vehicles in maintenance: **${data.maintenance_vehicles ?? 0}**
+
+### Operational recommendation
+Review each flagged asset's maintenance status and dispatch exposure before assigning additional loads.`}
+        >
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[rgb(var(--muted-foreground))]">
             <span>Fleet Alerts</span>
             <Truck className="w-4 h-4 text-crimson-500" />
@@ -180,7 +245,20 @@ export default function Overview() {
 
       {/* SLA Ring + Hub Delay Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <GlowCard glow="emerald" className="flex flex-col items-center justify-center">
+        <GlowCard
+          glow="emerald"
+          className="flex flex-col items-center justify-center"
+          hoverInsight={`Network service level is ${formatPercent((data.on_time_rate || 0) * 100, 2)} on-time.`}
+          deepDiveTitle="Network SLA — Executive Deep-Dive"
+          deepDiveMarkdown={`## Network on-time performance
+> KPI: **${formatPercent((data.on_time_rate || 0) * 100, 2)} on-time** across the historical network baseline.
+
+### Hub-level context
+${hubs.slice(0, 3).map((hub) => `- **${hub.hub}:** ${formatPercent((1 - hub.delay_rate) * 100, 2)} on-time`).join('\n')}
+
+### Operational recommendation
+Track service level alongside the hub delay-rate distribution to focus attention on outlier locations.`}
+        >
           <GlowRingGauge
             value={(data.on_time_rate || 0) * 100}
             label="Network On-Time SLA"
@@ -200,16 +278,19 @@ export default function Overview() {
           </div>
         </GlowCard>
 
-        <div className="glass-card lg:col-span-2">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-accent-cyan" />
-              <h2 className="font-semibold">Delay Rate by Hub (%)</h2>
-            </div>
-            <span className="text-xs text-[rgb(var(--muted-foreground))]">
-              Tap a hub below for deep-dive
-            </span>
-          </div>
+        <ChartCard3D
+          className="lg:col-span-2"
+          title="Delay Rate by Hub (%)"
+          insight={`${hubs.length} hubs shown; highest delay rate is ${formatPercent(Math.max(0, ...hubs.map((hub) => hub.delay_rate)) * 100, 2)}.`}
+          deepDiveMarkdown={`## Hub delay comparison
+> KPI: **${hubs.length ? formatPercent(Math.max(...hubs.map((hub) => hub.delay_rate)) * 100, 2) : '—'} highest observed hub delay rate**.
+
+### What to review
+${hubs.map((hub) => `- **${hub.hub}:** ${formatPercent(hub.delay_rate * 100, 2)} delay across ${formatNumber(hub.orders, { compact: false })} orders`).join('\n')}
+
+### Operational recommendation
+Prioritize hubs with both elevated delay rates and material order volume to maximize network impact.`}
+        >
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -244,7 +325,8 @@ export default function Overview() {
               <button
                 key={h.hub}
                 onClick={() => setSelectedHub(h)}
-                className="text-left px-3 py-2 rounded-xl bg-[rgb(var(--secondary)/0.5)] hover:bg-accent-cyan/10 border border-[rgb(var(--border)/0.5)] hover:border-accent-cyan/40 transition-colors"
+                title={`Open ${h.hub} telemetry deep-dive`}
+                className="group relative overflow-hidden text-left px-3 py-2 rounded-xl bg-[rgb(var(--secondary)/0.5)] hover:bg-accent-cyan/10 border border-[rgb(var(--border)/0.5)] hover:border-accent-cyan/40 transition-colors"
               >
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-xs font-semibold truncate">{h.hub.replace(' Hub', '')}</span>
@@ -255,19 +337,30 @@ export default function Overview() {
                 <div className="text-[11px] text-[rgb(var(--muted-foreground))] mt-0.5">
                   {formatNumber(h.orders, { compact: false })} orders
                 </div>
+                <span className="pointer-events-none absolute inset-x-1 bottom-1 translate-y-full rounded-lg bg-slate-950 px-2 py-1 text-[10px] font-semibold text-white opacity-0 transition-all group-hover:translate-y-0 group-hover:opacity-100">
+                  {formatPercent(h.delay_rate * 100, 2)} delay • Deep-Dive ↗
+                </span>
               </button>
             ))}
           </div>
-        </div>
+        </ChartCard3D>
       </div>
 
       {/* Monthly Trend + Delay Reasons */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="glass-card">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">Monthly Delay Rate Trend (24 Months)</h2>
-            <span className="text-xs text-[rgb(var(--muted-foreground))]">2023-01 to 2024-12</span>
-          </div>
+        <ChartCard3D
+          title="Monthly Delay Rate Trend (24 Months)"
+          insight={monthly.length ? `Latest month: ${monthly[monthly.length - 1].delay_pct}% delay.` : 'No monthly trend data available.'}
+          deepDiveMarkdown={`## Monthly delay trend
+> KPI: **${monthly.length ? `${monthly[monthly.length - 1].delay_pct}% delay in ${monthly[monthly.length - 1].month}` : 'No monthly trend data available'}**.
+
+### Interpretation
+- The chart follows the historical monthly delay rate from 2023-01 through 2024-12.
+- Review sustained movement across several months rather than reacting to a single-period fluctuation.
+
+### Operational recommendation
+Compare trend inflections with operational changes and hub-level performance before adjusting targets.`}
+        >
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthly} margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
@@ -298,13 +391,20 @@ export default function Overview() {
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </ChartCard3D>
 
-        <div className="glass-card">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold">Delay Reason Distribution (5,908 Delays)</h2>
-            <span className="text-xs text-[rgb(var(--muted-foreground))]">Historical counts</span>
-          </div>
+        <ChartCard3D
+          title="Delay Reason Distribution (5,908 Delays)"
+          insight={reasons.length ? `Most frequent reason: ${[...reasons].sort((a, b) => b.count - a.count)[0].reason}.` : 'No delay reason records available.'}
+          deepDiveMarkdown={`## Delay reason profile
+> KPI: **${reasons.length ? [...reasons].sort((a, b) => b.count - a.count)[0].reason : 'No dominant reason'}** is the most frequent recorded reason.
+
+### Historical counts
+${[...reasons].sort((a, b) => b.count - a.count).map((reason) => `- **${reason.reason}:** ${formatNumber(reason.count, { compact: false })} delays`).join('\n')}
+
+### Operational recommendation
+Validate controllability and address the highest-volume reason first, then monitor whether its share declines.`}
+        >
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -331,13 +431,20 @@ export default function Overview() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </ChartCard3D>
       </div>
 
       {/* Fleet Maintenance & Alert Assets */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="glass-card flex flex-col items-center justify-center">
-          <h2 className="font-semibold mb-2 self-start">Fleet Readiness (45 Assets)</h2>
+        <ChartCard3D
+          title="Fleet Readiness (45 Assets)"
+          insight={`${data.active_vehicles ?? 0} active and ${data.maintenance_vehicles ?? 0} in maintenance.`}
+          deepDiveMarkdown={`## Fleet availability
+> KPI: **${data.active_vehicles ?? 0} active vehicles** and **${data.maintenance_vehicles ?? 0} in maintenance**.
+
+### Operational recommendation
+Confirm maintenance estimates and protect dispatch capacity by reserving replacement assets for critical routes.`}
+        >
           <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -368,9 +475,22 @@ export default function Overview() {
             <span className="text-emerald-500">● Active: {data.active_vehicles}</span>
             <span className="text-crimson-500">● Maintenance: {data.maintenance_vehicles}</span>
           </div>
-        </div>
+        </ChartCard3D>
 
-        <GlowCard glow="crimson" className="lg:col-span-2">
+        <GlowCard
+          glow="crimson"
+          className="lg:col-span-2"
+          hoverInsight={`${alertVehicles.length} vehicles have an active maintenance alert.`}
+          deepDiveTitle="Maintenance Alerts — Fleet Briefing"
+          deepDiveMarkdown={`## Fleet maintenance exposure
+> KPI: **${alertVehicles.length} vehicles** have an active maintenance alert.
+
+### Asset roster
+${alertVehicles.map((vehicle) => `- **${vehicle.vehicle_code} (${vehicle.vehicle_model}):** ${vehicle.vehicle_status}, ${vehicle.breakdown} recorded breakdowns, ${formatPercent(vehicle.delay_rate * 100, 2)} historical delay`).join('\n') || '- No active maintenance alerts in the current dataset.'}
+
+### Operational recommendation
+Validate maintenance status, breakdown history, and near-term dispatch commitments for each flagged vehicle.`}
+        >
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-crimson-500" />
@@ -419,6 +539,18 @@ export default function Overview() {
         isOpen={Boolean(selectedHub)}
         onClose={() => setSelectedHub(null)}
         title={selectedHub ? `${selectedHub.hub} — Deep-Dive Telemetry` : ''}
+        markdown={selectedHub ? `## ${selectedHub.hub} performance
+> KPI: **${formatPercent(selectedHub.delay_rate * 100, 2)} delay** across **${formatNumber(selectedHub.orders, { compact: false })} orders**.
+
+### Operating metrics
+- Delayed orders: **${formatNumber(selectedHub.delayed_orders, { compact: false })}**
+- Average delivery: **${formatHours(selectedHub.avg_delivery_hours, 2)}**
+- Average hub processing: **${formatHours(selectedHub.avg_hub_processing_hours, 2)}**
+- Customer satisfaction: **${selectedHub.avg_csat} / 5.0**
+- Configured capacity: **${selectedHub.hub_capacity}**
+
+### Operational recommendation
+Compare delay rate and processing time with hub capacity to select an operational follow-up.` : ''}
       >
         {selectedHub && (
           <div className="space-y-4">

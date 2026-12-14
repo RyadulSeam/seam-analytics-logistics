@@ -1,13 +1,14 @@
-import { useState, useEffect, useCallback } from 'react'
+import { lazy, Suspense, useState, useEffect, useCallback } from 'react'
 import Sidebar from './components/Sidebar'
 import { PremiumHeader, PremiumBottomNav } from './components/PremiumNav'
-import Overview from './views/Overview'
-import RiskSimulator from './views/RiskSimulator'
-import ModelBenchmark from './views/ModelBenchmark'
-import FleetHealth from './views/FleetHealth'
-import AICopilot from './views/AICopilot'
 import { api, ENDPOINTS } from './lib/api'
 import { useTheme } from './lib/useTheme'
+
+const Overview = lazy(() => import('./views/Overview'))
+const RiskSimulator = lazy(() => import('./views/RiskSimulator'))
+const ModelBenchmark = lazy(() => import('./views/ModelBenchmark'))
+const FleetHealth = lazy(() => import('./views/FleetHealth'))
+const AICopilot = lazy(() => import('./views/AICopilot'))
 
 const VIEW_COMPONENTS = {
   overview: Overview,
@@ -46,7 +47,11 @@ export default function App() {
   const ViewComponent = VIEW_COMPONENTS[activeView] || Overview
 
   return (
-    <div className="min-h-screen flex flex-col antialiased" data-theme={theme}>
+    <div
+      className="min-h-screen flex flex-col antialiased"
+      data-theme={theme}
+      aria-label="Seam Analytics executive command suite"
+    >
       <PremiumHeader
         connectionStatus={connectionStatus}
         onReconnect={checkHealth}
@@ -60,7 +65,15 @@ export default function App() {
           onReconnect={checkHealth}
         />
         <main className="flex-1 md:pl-64 pt-6 pb-24 md:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-          <ViewComponent />
+          <Suspense
+            fallback={
+              <div className="flex h-64 items-center justify-center">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-accent-cyan border-t-transparent" />
+              </div>
+            }
+          >
+            <ViewComponent />
+          </Suspense>
         </main>
       </div>
       <PremiumBottomNav activeView={activeView} onViewChange={setActiveView} />

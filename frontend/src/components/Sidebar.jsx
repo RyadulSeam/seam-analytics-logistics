@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   LayoutDashboard,
   AlertTriangle,
@@ -57,13 +58,20 @@ export default function Sidebar({ activeView, onViewChange, connectionStatus, on
               onClick={() => onViewChange(view.id)}
               title={collapsed ? view.label : undefined}
               className={cn(
-                'sidebar-link w-full',
+                'sidebar-link relative w-full overflow-hidden',
                 collapsed && 'justify-center px-2',
                 isActive && 'active',
               )}
             >
-              <Icon className={cn('w-5 h-5 shrink-0', isActive ? 'text-accent-cyan' : '')} />
-              {!collapsed && <span className="font-medium text-sm">{view.label}</span>}
+              {isActive && (
+                <motion.span
+                  layoutId="seam-active-view-pill"
+                  className="absolute inset-0 rounded-xl bg-accent-cyan/10"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                />
+              )}
+              <Icon className={cn('relative z-10 w-5 h-5 shrink-0', isActive ? 'text-accent-cyan' : '')} />
+              {!collapsed && <span className="relative z-10 font-medium text-sm">{view.label}</span>}
             </button>
           )
         })}
@@ -104,6 +112,16 @@ export default function Sidebar({ activeView, onViewChange, connectionStatus, on
             <RefreshCw className={cn('w-3.5 h-3.5', connectionStatus === 'checking' && 'animate-spin')} />
             <span>Check Backend</span>
           </button>
+        )}
+        {!collapsed && (
+          <div className="flex items-center gap-2 rounded-xl border border-cyan-500/25 bg-cyan-500/5 px-3 py-2">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-500 via-indigo-500 to-emerald-500 shadow-md shadow-cyan-500/20">
+              <span className="text-sm font-black text-white">S</span>
+            </span>
+            <span className="text-[9px] font-black uppercase leading-relaxed tracking-[0.12em] text-[rgb(var(--foreground))]">
+              Seam Analytics • Executive Command
+            </span>
+          </div>
         )}
       </div>
     </aside>
