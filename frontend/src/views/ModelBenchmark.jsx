@@ -6,7 +6,6 @@ import {
   YAxis,
   ResponsiveContainer,
   CartesianGrid,
-  Cell,
   ReferenceLine,
 } from 'recharts'
 import { Info, CheckCircle2 } from 'lucide-react'
@@ -67,8 +66,6 @@ export default function ModelBenchmark() {
   const thresholds = benchmark.threshold_analysis || []
   const topFeatures = benchmark.top_10_feature_importances || []
   const limitations = benchmark.scientific_limitations || []
-  const chartColor = theme === 'dark' ? '#38BDF8' : '#0284C7'
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
@@ -231,11 +228,7 @@ Treat small differences near the random reference cautiously and prioritize stab
                   metricLabel="5-fold CV ROC-AUC"
                   describe={({ point, value }) => `${point.model === bestCls.model ? 'Selected winner. ' : ''}${value >= 0.5 ? 'Above' : 'Below'} the 0.50 random-ranking reference.`}
                 />
-                <Bar dataKey="cv_roc_auc_mean" name="CV ROC-AUC" shape={<Bar3DVertical />}>
-                  {clsResults.map((entry) => (
-                    <Cell key={entry.model} fill={entry.model === bestCls.model ? '#10B981' : chartColor} />
-                  ))}
-                </Bar>
+                <Bar dataKey="cv_roc_auc_mean" name="CV ROC-AUC" shape={<Bar3DVertical theme={theme} />} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -274,11 +267,7 @@ Use the benchmark as a comparative baseline; the reported R² caveat limits inte
                   valueSuffix=" hrs"
                   describe={({ point, value, data }) => `${point.model === bestReg.model ? 'Selected model. ' : ''}${value === Math.min(...data.map((item) => Number(item.cv_rmse_mean))) ? 'Lowest' : 'Compared'} mean cross-validation error.`}
                 />
-                <Bar dataKey="cv_rmse_mean" name="CV RMSE (hrs)" shape={<Bar3DVertical />}>
-                  {regResults.map((entry) => (
-                    <Cell key={entry.model} fill={entry.model === bestReg.model ? '#10B981' : chartColor} />
-                  ))}
-                </Bar>
+                <Bar dataKey="cv_rmse_mean" name="CV RMSE (hrs)" shape={<Bar3DVertical theme={theme} />} />
               </BarChart>
             </ResponsiveContainer>
           </div>

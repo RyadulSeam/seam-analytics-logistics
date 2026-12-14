@@ -221,7 +221,7 @@ ${recommendations.length ? recommendations.map((recommendation) => `- ${recommen
               <XAxis dataKey={x_key} tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <YAxis tick={{ fontSize: 10, fill: 'rgb(var(--muted-foreground))' }} />
               <ExecutiveTooltip chartData={data} categoryKey={x_key} dataKey={y_key} metricLabel={y_key} describe={describePoint} />
-              <Bar dataKey={y_key} fill={palette[0]} shape={<Bar3DVertical />} />
+              <Bar dataKey={y_key} fill={palette[0]} shape={<Bar3DVertical theme={theme} />} />
             </BarChart>
           )}
         </ResponsiveContainer>

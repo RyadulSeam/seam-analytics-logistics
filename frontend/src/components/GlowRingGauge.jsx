@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { motion } from 'framer-motion'
 import { cn } from '../lib/utils'
+import { useTheme } from '../lib/useTheme'
 
 export function GlowRingGauge({
   value = 0,
@@ -11,11 +12,15 @@ export function GlowRingGauge({
   className = '',
 }) {
   const gradId = useId()
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
   const colorConfigs = {
-    emerald: { start: '#34d399', end: '#10b981', glow: '#10b981' },
-    cyan: { start: '#22d3ee', end: '#06b6d4', glow: '#06b6d4' },
-    indigo: { start: '#a78bfa', end: '#8b5cf6', glow: '#8b5cf6' },
-    crimson: { start: '#f87171', end: '#dc2626', glow: '#dc2626' },
+    emerald: { start: '#10B981', end: '#059669', glow: '#10B981' },
+    cyan: isDark
+      ? { start: '#38BDF8', end: '#6366F1', glow: '#38BDF8' }
+      : { start: '#0EA5E9', end: '#4F46E5', glow: '#0EA5E9' },
+    indigo: { start: '#818CF8', end: '#6366F1', glow: '#6366F1' },
+    crimson: { start: '#F43F5E', end: '#E11D48', glow: '#F43F5E' },
     amber: { start: '#fbbf24', end: '#f59e0b', glow: '#f59e0b' },
   }
 

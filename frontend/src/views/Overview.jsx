@@ -321,7 +321,7 @@ Prioritize hubs with both elevated delay rates and material order volume to maxi
                   valueSuffix="%"
                   describe={({ point, value }) => `${value}% delay across ${Number(point.orders || 0).toLocaleString('en-US')} orders. ${value >= 22 ? 'High-risk outlier.' : value >= 20.5 ? 'Above the watch threshold.' : 'Below the watch threshold.'}`}
                 />
-                <Bar dataKey="delay_pct" name="Delay %" shape={<Bar3DVertical />}>
+                <Bar dataKey="delay_pct" name="Delay %" shape={<Bar3DVertical theme={theme} />}>
                   {hubChartData.map((entry) => (
                     <Cell key={entry.hub} fill={chartColors.primary} />
                   ))}
@@ -375,8 +375,9 @@ Compare trend inflections with operational changes and hub-level performance bef
               <AreaChart data={monthly} margin={{ top: 10, right: 16, bottom: 10, left: 0 }}>
                 <defs>
                   <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={chartColors.primary} stopOpacity={0.35} />
-                    <stop offset="95%" stopColor={chartColors.end} stopOpacity={0} />
+                    <stop offset="0%" stopColor={chartColors.primary} stopOpacity={0.38} />
+                    <stop offset="55%" stopColor={chartColors.secondary} stopOpacity={0.2} />
+                    <stop offset="100%" stopColor={chartColors.end} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <ChartGlowDefs id="overview-trend-glow" />
@@ -440,7 +441,7 @@ Validate controllability and address the highest-volume reason first, then monit
                   showShare
                   describe={({ category, value }) => `${value.toLocaleString('en-US')} delayed orders attributed to ${category}.`}
                 />
-                <Bar dataKey="count" name="Delayed Orders" fill={chartColors.secondary} shape={<Bar3DHorizontal />} />
+                <Bar dataKey="count" name="Delayed Orders" shape={<Bar3DHorizontal theme={theme} />} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -470,7 +471,7 @@ Confirm maintenance estimates and protect dispatch capacity by reserving replace
                   shape={<Pie3DRing />}
                 >
                   <Cell fill="#10B981" />
-                  <Cell fill="#F59E0B" />
+                  <Cell fill="#F43F5E" />
                 </Pie>
                 <ExecutiveTooltip
                   chartData={fleetReadinessData}
@@ -484,8 +485,8 @@ Confirm maintenance estimates and protect dispatch capacity by reserving replace
             </ResponsiveContainer>
           </div>
           <div className="flex gap-6 text-xs font-semibold">
-            <span className="text-emerald-500">● Active: {data.active_vehicles}</span>
-            <span className="text-crimson-500">● Maintenance: {data.maintenance_vehicles}</span>
+            <span className="text-[#10B981]">● Active: {data.active_vehicles}</span>
+            <span className="text-[#F43F5E]">● Maintenance: {data.maintenance_vehicles}</span>
           </div>
         </ChartCard3D>
 
